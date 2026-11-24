@@ -1,0 +1,72 @@
+@php
+    $u = auth()->user();
+    $logo = file_exists(public_path('images/logo.png')) ? asset('images/logo.png') : null;
+    $nav = [];
+    if ($u) {
+        $nav[] = ['Dashboard', 'dashboard', 'home', 'dashboard'];
+        $nav[] = ['Daftar Temuan', 'temuan.index', 'list', 'temuan.index'];
+        if ($u->isRole('mandor', 'admin')) $nav[] = ['Buat Temuan Baru', 'temuan.create', 'plus', 'temuan.create'];
+        $nav[] = ['Skor 5R', 'skor', 'star', 'skor'];
+        if ($u->isRole('admin')) {
+            $nav[] = ['Persetujuan Perpanjangan', 'perpanjangan.index', 'clock', 'perpanjangan.index'];
+            $nav[] = ['Master Area', ['master.index', 'areas'], 'pin', 'master.index'];
+            $nav[] = ['Master PIC', ['master.index', 'pics'], 'users', 'master.index'];
+            $nav[] = ['Pengguna', ['master.index', 'users'], 'user', 'master.index'];
+            $nav[] = ['Hari Libur', ['master.index', 'libur'], 'calendar', 'master.index'];
+            $nav[] = ['Pengaturan', 'pengaturan', 'settings', 'pengaturan'];
+        }
+    }
+@endphp
+<header class="border-b border-line bg-white">
+    <div class="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-3 px-4 sm:h-[82px] sm:px-8 lg:px-16">
+        <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-3 sm:gap-4">
+            @if($logo)
+                <img src="{{ $logo }}" alt="Logo" class="h-9 w-auto shrink-0 sm:h-11">
+            @else
+                <span class="text-2xl font-extrabold tracking-tight text-brand">GGF</span>
+            @endif
+            <span class="min-w-0 leading-tight">
+                <span class="block truncate text-base font-bold text-ink sm:text-[17px]">Portal Sidak Internal 5R</span>
+                <span class="block truncate text-xs text-muted sm:text-sm">Sitem Informasi Sidak Internal 5R Estate PG1</span>
+            </span>
+        </a>
+
+        <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+            <a href="{{ config('sidak.portal_url') }}" class="btn-pill" title="Portal Utama">
+                <x-icon name="globe" class="h-[18px] w-[18px] text-muted"/>
+                <span class="hidden sm:inline">Portal Utama</span>
+            </a>
+
+            @if($u)
+            <details class="relative" data-menu>
+                <summary class="btn-pill cursor-pointer list-none select-none" title="Daftar Menu">
+                    <x-icon name="menu" class="h-[18px] w-[18px] text-muted"/>
+                    <span class="hidden sm:inline">Daftar Menu</span>
+                </summary>
+                <div class="absolute right-0 z-40 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-xl border border-line bg-white p-2 shadow-lg">
+                    <div class="border-b border-line px-3 pb-2 pt-1">
+                        <div class="truncate text-sm font-semibold">{{ $u->name }}</div>
+                        <div class="text-xs text-muted">{{ $u->role_label }}</div>
+                    </div>
+                    <nav class="max-h-[60vh] overflow-y-auto py-1">
+                        @foreach($nav as [$label, $route, $icon, $match])
+                            @php
+                                $href = is_array($route) ? route($route[0], $route[1]) : route($route);
+                                $aktif = is_array($route) ? (request()->routeIs($match) && request()->route('entity') === $route[1]) : request()->routeIs($match);
+                            @endphp
+                            <a href="{{ $href }}" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm {{ $aktif ? 'bg-brand-50 font-semibold text-brand' : 'text-ink hover:bg-pill' }}">
+                                <x-icon :name="$icon" class="h-[18px] w-[18px] {{ $aktif ? 'text-brand' : 'text-muted' }}"/> {{ $label }}
+                            </a>
+                        @endforeach
+                        <a href="{{ route('profil') }}" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-pill"><x-icon name="shield" class="h-[18px] w-[18px] text-muted"/> Profil &amp; WhatsApp</a>
+                    </nav>
+                    <form method="POST" action="{{ route('logout') }}" class="border-t border-line pt-1">
+                        @csrf
+                        <button class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-700 hover:bg-red-50"><x-icon name="logout" class="h-[18px] w-[18px]"/> Keluar</button>
+                    </form>
+                </div>
+            </details>
+            @endif
+        </div>
+    </div>
+</header>
