@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk · Sidak Internal 5R</title>
     <meta name="theme-color" content="#18833d">
+    @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800,900&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -152,13 +153,18 @@
                 <svg class="lg-nanas lg-nanas-1" viewBox="0 0 200 300" aria-hidden="true"><use href="#lg-nanas"/></svg>
                 <svg class="lg-nanas lg-nanas-2" viewBox="0 0 200 300" aria-hidden="true"><use href="#lg-nanas"/></svg>
                 <svg class="lg-nanas lg-nanas-3" viewBox="0 0 200 300" aria-hidden="true"><use href="#lg-nanas"/></svg>
-                <span class="lg-eyebrow lg-rise" style="--d:.1s"><i></i> Estate Plantation Group 1 </span>
+                <span class="lg-eyebrow lg-rise" style="--d:.1s"><i></i> Sistem Sidak 5R Tempat Kerja</span>
                 <h1 class="lg-title lg-rise" style="--d:.15s">Sidak Internal 5R <span>Estate PG1</span></h1>
-                <p class="lg-lead lg-rise" style="--d:.2s">Wujudkan lingkungan kerja yang bersih, tertata, dan produktif melalui budaya <strong>Ringkas, Rapi, Resik, Rawat, Rajin</strong> lanjutkan dengan perbaikan!.</p>
+                <p class="lg-lead lg-rise" style="--d:.2s">Catat temuan <strong>Ringkas, Rapi, Resik, Rawat, Rajin</strong> saat sidak, pantau tindak lanjut PIC, dan simpan bukti perbaikannya.</p>
                 <ul class="lg-chips lg-rise" style="--d:.25s" aria-label="Lima prinsip 5R">
                     @foreach(['Ringkas', 'Rapi', 'Resik', 'Rawat', 'Rajin'] as $i => $r)
                         <li><b>{{ $i + 1 }}</b>{{ $r }}</li>
                     @endforeach
+                </ul>
+                <ul class="lg-feat lg-rise" style="--d:.3s">
+                    <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span>Catat temuan lengkap dengan foto langsung dari HP</li>
+                    <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg></span>PIC menerima tugas dan mengirim bukti perbaikan</li>
+                    <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg></span>Verifikasi hasil dan pantau skor 5R tiap area</li>
                 </ul>
             </aside>
 
