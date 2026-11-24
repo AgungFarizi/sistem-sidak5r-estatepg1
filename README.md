@@ -1,58 +1,71 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Sidak Internal 5R – PT Great Giant Foods
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Tentang Aplikasi
 
-## About Laravel
+**Sistem Sidak Internal 5R** merupakan aplikasi berbasis web yang dikembangkan untuk mendukung pelaksanaan kegiatan inspeksi atau inspeksi mendadak (sidak) penerapan budaya 5R (Ringkas, Rapi, Resik, Rawat, dan Rajin) di lingkungan kerja PT Great Giant Foods.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Aplikasi ini dirancang untuk membantu proses pencatatan temuan hasil inspeksi di lapangan, pengelolaan data sidak, serta pemantauan tindak lanjut perbaikan secara terstruktur dan terintegrasi.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Dengan adanya sistem ini, proses monitoring penerapan 5R diharapkan menjadi lebih efektif, terdokumentasi, transparan, dan memudahkan pihak terkait dalam memastikan setiap temuan ditindaklanjuti hingga selesai.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tujuan Pengembangan
 
-## Learning Laravel
+- Mendigitalisasi proses pencatatan hasil inspeksi 5R di lingkungan kerja.
+- Mempermudah pengelolaan dan pemantauan temuan hasil sidak.
+- Memfasilitasi koordinasi tindak lanjut perbaikan antara pihak terkait.
+- Menyediakan informasi status penyelesaian temuan secara terstruktur.
+- Mendukung peningkatan kedisiplinan dan penerapan budaya 5R di lingkungan perusahaan.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Konsep 5R
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Sistem ini mendukung penerapan lima prinsip budaya kerja 5R:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+| Prinsip | Penjelasan |
+|---|---|
+| **Ringkas** | Memisahkan barang yang diperlukan dan tidak diperlukan. |
+| **Rapi** | Menata barang agar mudah ditemukan dan digunakan. |
+| **Resik** | Menjaga kebersihan lingkungan dan area kerja. |
+| **Rawat** | Mempertahankan kondisi Ringkas, Rapi, dan Resik secara konsisten. |
+| **Rajin** | Membiasakan penerapan 5R sebagai budaya kerja sehari-hari. |
 
-## Agentic Development
+## Fitur Utama
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- **Autentikasi Pengguna** – Pengelolaan akses pengguna berdasarkan hak akses masing-masing.
+- **Dashboard** – Menampilkan ringkasan informasi dan data kegiatan sidak 5R.
+- **Manajemen Sidak** – Mendukung pencatatan dan pengelolaan kegiatan inspeksi 5R.
+- **Pencatatan Temuan** – Mencatat kondisi atau ketidaksesuaian yang ditemukan di lapangan.
+- **Tindak Lanjut Perbaikan** – Memfasilitasi proses pemantauan dan pembaruan status penyelesaian temuan.
+- **Monitoring** – Membantu memantau progres penyelesaian temuan secara terstruktur.
 
-```bash
-composer require laravel/boost --dev
+## Teknologi yang Digunakan
 
-php artisan boost:install
-```
+- **Backend:** Laravel (PHP)
+- **Database:** MySQL
+- **Frontend:** Blade Template, HTML, CSS, JavaScript
+- **Styling:** Tailwind CSS
+- **Development Environment:** Laragon
+- **Version Control:** Git & GitHub
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Struktur Aplikasi
 
-## Contributing
+Aplikasi dikembangkan menggunakan arsitektur MVC (Model-View-Controller) dari Laravel dengan pembagian struktur utama:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- `app/` – Logika aplikasi, model, dan controller.
+- `bootstrap/` – Konfigurasi awal aplikasi Laravel.
+- `config/` – Konfigurasi aplikasi.
+- `database/` – Migration, factory, dan seeder.
+- `public/` – File publik dan aset aplikasi.
+- `resources/` – Template tampilan dan aset frontend.
+- `routes/` – Definisi rute aplikasi.
+- `storage/` – Penyimpanan file dan log aplikasi.
+- `tests/` – Pengujian aplikasi.
 
-## Code of Conduct
+## Status Pengembangan
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Sistem dikembangkan secara bertahap untuk mendukung digitalisasi proses inspeksi dan monitoring penerapan budaya 5R di lingkungan PT Great Giant Foods.
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Internal 5R Inspection System**  
+PT Great Giant Foods  
+*Digitalisasi Proses Inspeksi dan Monitoring 5R*
