@@ -6,6 +6,7 @@ use App\Models\Area;
 use App\Models\Foto;
 use App\Models\HariLibur;
 use App\Models\Kategori;
+use App\Models\Lokasi;
 use App\Models\NotifikasiLog;
 use App\Models\Perpanjangan;
 use App\Models\Pic;
@@ -56,7 +57,7 @@ class SidakFlowTest extends TestCase
     protected function buat(string $sev = 'sedang', ?User $oleh = null): Temuan
     {
         $r = $this->actingAs($oleh ?? $this->gyak)->post('/temuan', [
-            'area_id' => $this->mixer->id, 'kategori_id' => Kategori::where('nama', 'Resik')->value('id'),
+            'area_id' => $this->mixer->id, 'lokasi_id' => Lokasi::where('area_id', $this->mixer->id)->value('id'), 'kategori_id' => Kategori::where('nama', 'Resik')->value('id'),
             'severity' => $sev, 'deskripsi' => 'Lantai sekitar mixer kotor', 'fotos' => [$this->foto()],
         ]);
         $r->assertSessionHasNoErrors();
@@ -80,7 +81,7 @@ class SidakFlowTest extends TestCase
 
         foreach (['admin', 'kabag', 'gyak', 'manajemen'] as $u) {
             $user = User::where('username', $u)->first();
-            foreach (['/dashboard', '/temuan', '/skor-5r', '/profil'] as $url) {
+            foreach (['/dashboard', '/temuan', '/penilaian', '/profil'] as $url) {
                 $this->actingAs($user)->get($url)->assertOk();
             }
         }
@@ -92,6 +93,7 @@ class SidakFlowTest extends TestCase
         $this->actingAs($this->gyak)->get('/admin/master/users')->assertForbidden();
         $this->actingAs($this->kabag)->get('/admin/perpanjangan')->assertForbidden();
         $this->actingAs($this->manajemen)->get('/temuan/buat')->assertForbidden();
+        $this->actingAs($this->admin)->get('/temuan/buat')->assertForbidden(); // admin tidak boleh sidak/menambah temuan
         $this->actingAs($this->manajemen)->post('/temuan', [])->assertForbidden();
         $this->actingAs($this->admin)->get('/admin/pengaturan')->assertOk();
     }
@@ -103,7 +105,6 @@ class SidakFlowTest extends TestCase
             $this->actingAs($this->admin)->get("/admin/master/$e?edit=1")->assertOk();
         }
         $this->actingAs($this->admin)->get('/admin/perpanjangan')->assertOk();
-        $this->actingAs($this->admin)->get('/temuan/buat')->assertOk();
         $this->actingAs($this->gyak)->get('/temuan/buat')->assertOk();
     }
 
@@ -132,7 +133,7 @@ class SidakFlowTest extends TestCase
         Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(['api.fonnte.com/*' => Http::response(['status' => false, 'reason' => 'device disconnected'], 200)]);
         $r = $this->actingAs($this->gyak)->post('/temuan', [
-            'area_id' => $this->mixer->id, 'kategori_id' => 1, 'severity' => 'sedang',
+            'area_id' => $this->mixer->id, 'lokasi_id' => Lokasi::where('area_id', $this->mixer->id)->value('id'), 'kategori_id' => 1, 'severity' => 'sedang',
             'deskripsi' => 'Tes gagal kirim', 'fotos' => [$this->foto()],
         ]);
         $r->assertStatus(302);
@@ -155,7 +156,7 @@ class SidakFlowTest extends TestCase
     public function test_validasi_form_temuan(): void
     {
         $this->actingAs($this->gyak)->post('/temuan', ['area_id' => $this->mixer->id])
-            ->assertSessionHasErrors(['kategori_id', 'severity', 'deskripsi', 'fotos']);
+            ->assertSessionHasErrors(['lokasi_id', 'kategori_id', 'severity', 'deskripsi', 'fotos']);
     }
 
     // ------------------------------------------------------------- HALAMAN PIC
@@ -341,16 +342,6 @@ class SidakFlowTest extends TestCase
         $this->assertStringContainsString('Mixer', $csv);
     }
 
-    public function test_skor_5r(): void
-    {
-        $t = $this->buat('berat');
-        $t->update(['pernah_eskalasi' => true]);
-        $r = $this->actingAs($this->admin)->get('/skor-5r?bulan=2026-11')->assertOk();
-        $r->assertSee('Mixer')->assertSee('93'); // 100 - (5 berat + 2 terlambat)
-        $this->actingAs($this->kabag)->get('/skor-5r')->assertOk();
-        $this->actingAs($this->admin)->get('/dashboard')->assertOk()->assertSee('Skor 5R bulan ini');
-    }
-
     public function test_master_data_crud(): void
     {
         $a = $this->actingAs($this->admin);
@@ -389,7 +380,6 @@ class SidakFlowTest extends TestCase
         $this->actingAs($this->gyak)->get('/profil')->assertOk()->assertDontSee('RAHASIA-TOKEN');
 
         $payload = ['deadline_ringan' => 30, 'deadline_sedang' => 10, 'deadline_berat' => 3, 'retensi_foto_jam' => 48,
-            'skor_ringan' => 1, 'skor_sedang' => 2, 'skor_berat' => 6, 'skor_telat' => 3,
             'jadwal' => ['1' => ['1' => ['mulai' => '08:00', 'selesai' => '17:00'], '2' => ['mulai' => '', 'selesai' => '']]]];
         $this->actingAs($this->admin)->post('/admin/pengaturan', $payload)->assertSessionHasNoErrors();
         $this->assertSame(1, \App\Models\JadwalKerja::count());

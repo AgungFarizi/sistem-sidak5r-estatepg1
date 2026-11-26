@@ -11,7 +11,7 @@
         <div><label class="label" for="no_wa">Nomor WhatsApp</label><input id="no_wa" name="no_wa" value="{{ old('no_wa', $user->no_wa) }}" class="input" placeholder="0812xxxxxxx"></div>
     </div>
 
-    @if($user->isRole('mandor', 'admin'))
+    @if($user->isRole('mandor'))
     <div class="rounded-xl bg-pill p-4">
         <div class="text-sm font-semibold">Gateway WhatsApp (nomor pribadi)</div>
         <p class="mt-1 text-xs text-muted">Pesan ke PIC dikirim dari nomor WhatsApp Anda lewat gateway (mis. Fonnte). Hubungkan nomor Anda di dashboard gateway lalu tempel tokennya di sini. Token disimpan terenkripsi.</p>

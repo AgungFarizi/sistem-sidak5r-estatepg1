@@ -5,11 +5,13 @@
     if ($u) {
         $nav[] = ['Dashboard', 'dashboard', 'home', 'dashboard'];
         $nav[] = ['Daftar Temuan', 'temuan.index', 'list', 'temuan.index'];
-        if ($u->isRole('mandor', 'admin')) $nav[] = ['Buat Temuan Baru', 'temuan.create', 'plus', 'temuan.create'];
-        $nav[] = ['Skor 5R', 'skor', 'star', 'skor'];
+        if ($u->isRole('mandor')) $nav[] = ['Buat Temuan Baru', 'temuan.create', 'plus', 'temuan.create'];
+        if ($u->isRole('mandor')) $nav[] = ['Beri Nilai 5R', 'penilaian.create', 'check', 'penilaian.create'];
+        $nav[] = ['Nilai 5R', 'penilaian.index', 'star', 'penilaian.index'];
         if ($u->isRole('admin')) {
             $nav[] = ['Persetujuan Perpanjangan', 'perpanjangan.index', 'clock', 'perpanjangan.index'];
             $nav[] = ['Master Area', ['master.index', 'areas'], 'pin', 'master.index'];
+            $nav[] = ['Master Lokasi', ['master.index', 'lokasi'], 'pin', 'master.index'];
             $nav[] = ['Master PIC', ['master.index', 'pics'], 'users', 'master.index'];
             $nav[] = ['Pengguna', ['master.index', 'users'], 'user', 'master.index'];
             $nav[] = ['Hari Libur', ['master.index', 'libur'], 'calendar', 'master.index'];

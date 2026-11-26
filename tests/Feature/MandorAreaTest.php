@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Area;
 use App\Models\Kategori;
+use App\Models\Lokasi;
 use App\Models\NotifikasiLog;
 use App\Models\Pic;
 use App\Models\Temuan;
@@ -47,7 +48,7 @@ class MandorAreaTest extends TestCase
 
     protected function payload(Area $a, array $extra = []): array
     {
-        return array_merge(['area_id' => $a->id, 'kategori_id' => Kategori::first()->id, 'severity' => 'sedang',
+        return array_merge(['area_id' => $a->id, 'lokasi_id' => Lokasi::where('area_id', $a->id)->value('id'), 'kategori_id' => Kategori::first()->id, 'severity' => 'sedang',
             'deskripsi' => 'Temuan di ' . $a->nama, 'fotos' => [UploadedFile::fake()->image('a.jpg')]], $extra);
     }
 
@@ -86,7 +87,7 @@ class MandorAreaTest extends TestCase
     {
         $r = $this->actingAs($this->riji)->get('/temuan/buat')->assertOk();
         $r->assertSee('Workshop')->assertSee('area Anda')->assertDontSee('<select id="area_id"', false);
-        $this->actingAs($this->admin)->get('/temuan/buat')->assertOk()->assertSee('<select id="area_id"', false)->assertSee('Dipping');
+        $this->actingAs($this->admin)->get('/temuan/buat')->assertForbidden();
     }
 
     public function test_mandor_hanya_melihat_temuan_areanya(): void
@@ -113,11 +114,11 @@ class MandorAreaTest extends TestCase
 
         // dashboard dan skor hanya area sendiri
         $this->actingAs($this->riji)->get('/dashboard')->assertOk()->assertSee('Mandor · Workshop');
-        $skor = $this->actingAs($this->riji)->get('/skor-5r')->assertOk();
+        $skor = $this->actingAs($this->riji)->get('/penilaian')->assertOk();
         $skor->assertSee('Workshop')->assertDontSee('Mixer')->assertDontSee('Dipping');
         // admin dan manajemen tetap melihat semua
         $this->actingAs($this->admin)->get('/temuan')->assertSee($tMixer->no_tiket)->assertSee($tWork->no_tiket);
-        $this->actingAs($this->admin)->get('/skor-5r')->assertSee('Mixer')->assertSee('Dipping');
+        $this->actingAs($this->admin)->get('/penilaian')->assertSee('Mixer')->assertSee('Dipping');
     }
 
     public function test_hanya_mandor_pelapor_yang_bisa_menutup_walau_satu_area(): void
@@ -139,7 +140,7 @@ class MandorAreaTest extends TestCase
         $this->actingAs($x)->post('/temuan', $this->payload($this->mixer))->assertForbidden();
         $this->actingAs($x)->get('/temuan')->assertOk()->assertDontSee(Temuan::first()->no_tiket);
         $this->actingAs($x)->get('/dashboard')->assertOk();
-        $this->actingAs($x)->get('/skor-5r')->assertOk()->assertDontSee('Mixer');
+        $this->actingAs($x)->get('/penilaian')->assertOk()->assertDontSee('Mixer');
     }
 
     public function test_admin_wajib_memilih_area_saat_membuat_mandor(): void

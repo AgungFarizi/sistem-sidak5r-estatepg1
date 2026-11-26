@@ -9,7 +9,7 @@
             <span class="badge {{ $t->statusClass() }}">{{ $t->statusLabel() }}</span>
             @if($t->pernah_eskalasi)<span class="badge bg-red-50 text-red-700">Terlambat / Eskalasi</span>@endif
         </div>
-        <div class="mt-1 truncate font-semibold">{{ $t->area->nama }} · {{ $t->kategori->nama }}</div>
+        <div class="mt-1 truncate font-semibold">{{ $t->areaLabel() }} · {{ $t->kategori->nama }}</div>
         <div class="line-clamp-1 text-sm text-muted">{{ $t->deskripsi }}</div>
         <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
             <span class="badge {{ $t->severityClass() }}">{{ $t->severityLabel() }}</span>

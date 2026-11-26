@@ -17,10 +17,6 @@ class PengaturanController extends Controller
         'deadline_sedang' => ['Deadline temuan Sedang (jam kerja)', 8],
         'deadline_berat'  => ['Deadline temuan Berat / risiko K3 (jam kerja)', 4],
         'retensi_foto_jam' => ['Masa simpan foto setelah Closed (jam)', 72],
-        'skor_ringan' => ['Penalti skor: temuan Ringan', 1],
-        'skor_sedang' => ['Penalti skor: temuan Sedang', 3],
-        'skor_berat'  => ['Penalti skor: temuan Berat', 5],
-        'skor_telat'  => ['Penalti tambahan: terlambat / dieskalasi', 2],
     ];
 
     public function edit()

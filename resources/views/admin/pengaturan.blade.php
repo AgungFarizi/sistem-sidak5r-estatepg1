@@ -31,7 +31,7 @@
     </section>
 
     <section class="card p-5 sm:p-6">
-        <h2 class="font-semibold">Deadline, masa simpan foto, dan skor 5R</h2>
+        <h2 class="font-semibold">Deadline dan masa simpan foto</h2>
         <div class="mt-4 grid gap-4 sm:grid-cols-2">
             @foreach($fields as $k => [$label])
                 <div><label class="label" for="s-{{ $k }}">{{ $label }}</label><input id="s-{{ $k }}" type="number" step="0.5" min="0" name="{{ $k }}" value="{{ old($k, $nilai[$k]) }}" class="input" required></div>

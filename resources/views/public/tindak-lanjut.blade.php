@@ -6,7 +6,7 @@
     <div class="text-center">
         <div class="text-sm text-muted">{{ $temuan->no_tiket }}</div>
         <h1 class="mt-1 text-2xl font-bold sm:text-3xl">Perbaikan temuan 5R</h1>
-        <p class="mt-2 text-sm text-muted">{{ $temuan->area->nama }} · {{ $temuan->kategori->nama }}</p>
+        <p class="mt-2 text-sm text-muted">{{ $temuan->areaLabel() }} · {{ $temuan->kategori->nama }}</p>
     </div>
 
     <section class="card mt-6 border-t-4 border-t-accent p-5">

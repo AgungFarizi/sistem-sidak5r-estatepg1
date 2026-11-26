@@ -11,7 +11,7 @@ class PublicTindakLanjutController extends Controller
 {
     protected function cari(string $token): Temuan
     {
-        return Temuan::with(['area', 'kategori', 'mandor', 'pics', 'fotoSebelum', 'tindakLanjut'])->where('token', $token)->firstOrFail();
+        return Temuan::with(['area', 'lokasi', 'kategori', 'mandor', 'pics', 'fotoSebelum', 'tindakLanjut'])->where('token', $token)->firstOrFail();
     }
 
     public function show(string $token)

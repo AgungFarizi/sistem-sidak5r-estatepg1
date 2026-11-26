@@ -12,15 +12,17 @@ use App\Services\WorkTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class TemuanController extends Controller
 {
     protected function filtered(Request $r)
     {
-        return Temuan::with(['area', 'kategori', 'mandor', 'fotoSebelum'])
+        return Temuan::with(['area', 'lokasi', 'kategori', 'mandor', 'fotoSebelum'])
             ->visibleTo($r->user())
             ->when($r->filled('status'), fn ($q) => $q->where('status', $r->status))
             ->when($r->filled('area_id'), fn ($q) => $q->where('area_id', $r->area_id))
+            ->when($r->filled('lokasi_id'), fn ($q) => $q->where('lokasi_id', $r->lokasi_id))
             ->when($r->filled('kategori_id'), fn ($q) => $q->where('kategori_id', $r->kategori_id))
             ->when($r->filled('severity'), fn ($q) => $q->where('severity', $r->severity))
             ->when($r->filled('dari'), fn ($q) => $q->whereDate('tanggal_temuan', '>=', $r->dari))
@@ -37,6 +39,7 @@ class TemuanController extends Controller
         return view('temuan.index', [
             'items'     => $this->filtered($r)->paginate(12)->withQueryString(),
             'areas'     => $this->areaUntuk($r->user(), false),
+            'lokasiList' => \App\Models\Lokasi::whereIn('area_id', $this->areaUntuk($r->user(), false)->pluck('id'))->orderBy('area_id')->orderBy('id')->get(),
             'kategoris' => Kategori::orderBy('id')->get(),
         ]);
     }
@@ -44,7 +47,7 @@ class TemuanController extends Controller
     /** Daftar area yang boleh dipilih pengguna: mandor hanya areanya sendiri */
     protected function areaUntuk($u, bool $denganPic)
     {
-        $q = Area::when($denganPic, fn ($x) => $x->with('pics'))->orderBy('nama');
+        $q = Area::when($denganPic, fn ($x) => $x->with(['pics', 'lokasi']))->orderBy('nama');
         if ($u->role === 'mandor') {
             $q->where('id', $u->area_id ?: 0);
         }
@@ -59,10 +62,10 @@ class TemuanController extends Controller
         return response()->streamDownload(function () use ($rows) {
             $f = fopen('php://output', 'w');
             fwrite($f, "\xEF\xBB\xBF"); // BOM agar terbaca benar di Excel
-            fputcsv($f, ['No. Tiket', 'Tanggal', 'Area', 'Kategori 5R', 'Tingkat', 'Pelapor', 'Status', 'Deadline', 'Pernah Eskalasi', 'Ditutup', 'Deskripsi']);
+            fputcsv($f, ['No. Tiket', 'Tanggal', 'Area', 'Lokasi', 'Kategori 5R', 'Tingkat', 'Pelapor', 'Status', 'Deadline', 'Pernah Eskalasi', 'Ditutup', 'Deskripsi']);
             foreach ($rows as $t) {
                 fputcsv($f, [
-                    $t->no_tiket, $t->tanggal_temuan->format('Y-m-d H:i'), $t->area->nama, $t->kategori->nama,
+                    $t->no_tiket, $t->tanggal_temuan->format('Y-m-d H:i'), $t->area->nama, $t->lokasi?->nama, $t->kategori->nama,
                     $t->severityLabel(), $t->mandor->name, $t->statusLabel(), $t->deadline_terbaru->format('Y-m-d H:i'),
                     $t->pernah_eskalasi ? 'Ya' : 'Tidak', $t->ditutup_at?->format('Y-m-d H:i'), $t->deskripsi,
                 ]);
@@ -74,7 +77,8 @@ class TemuanController extends Controller
     public function create(Request $r)
     {
         $u = $r->user();
-        abort_if($u->role === 'mandor' && ! $u->area_id, 403, 'Akun mandor Anda belum memiliki area. Hubungi Admin.');
+        abort_unless($u->role === 'mandor', 403, 'Hanya mandor yang dapat menambah temuan.');
+        abort_unless($u->area_id, 403, 'Akun mandor Anda belum memiliki area. Hubungi Admin.');
 
         return view('temuan.create', [
             'areas'     => $this->areaUntuk($u, true),
@@ -93,6 +97,8 @@ class TemuanController extends Controller
     public function store(Request $r)
     {
         $u = $r->user();
+        // Hanya mandor yang melakukan sidak/temuan. Admin, Kabag, dan Manajemen tidak boleh.
+        abort_unless($u->role === 'mandor', 403, 'Hanya mandor yang dapat menambah temuan.');
         if ($u->role === 'mandor') {
             abort_unless($u->area_id, 403, 'Akun mandor Anda belum memiliki area. Hubungi Admin.');
             abort_if($r->filled('area_id') && (int) $r->input('area_id') !== (int) $u->area_id, 403, 'Anda hanya dapat membuat temuan di area Anda sendiri.');
@@ -101,12 +107,15 @@ class TemuanController extends Controller
 
         $d = $r->validate([
             'area_id'     => 'required|exists:areas,id',
+            'lokasi_id'   => ['required', Rule::exists('lokasi', 'id')->where('area_id', $r->input('area_id'))],
             'kategori_id' => 'required|exists:kategori_5r,id',
             'severity'    => 'required|in:ringan,sedang,berat',
             'deskripsi'   => 'required|string|max:2000',
             'fotos'       => 'required|array|min:1|max:5',
             'fotos.*'     => 'image|max:10240',
         ], [
+            'lokasi_id.required' => 'Lokasi wajib dipilih.',
+            'lokasi_id.exists'   => 'Lokasi tidak sesuai dengan area Anda.',
             'fotos.required' => 'Foto temuan wajib diisi (minimal 1).',
             'fotos.*.image'  => 'Berkas harus berupa gambar.',
         ]);
@@ -121,6 +130,7 @@ class TemuanController extends Controller
                 'token'            => Str::random(40),
                 'mandor_id'        => $u->id,
                 'area_id'          => $area->id,
+                'lokasi_id'        => $d['lokasi_id'],
                 'kategori_id'      => $d['kategori_id'],
                 'deskripsi'        => $d['deskripsi'],
                 'severity'         => $d['severity'],
@@ -156,7 +166,7 @@ class TemuanController extends Controller
         $u = $r->user();
         abort_unless(Temuan::visibleTo($u)->whereKey($temuan->id)->exists(), 403);
 
-        $temuan->load(['area.kabag', 'kategori', 'mandor', 'penutup', 'pics', 'fotoSebelum', 'fotoSesudah',
+        $temuan->load(['area.kabag', 'lokasi', 'kategori', 'mandor', 'penutup', 'pics', 'fotoSebelum', 'fotoSesudah',
             'tindakLanjut.pic', 'tindakLanjut.user', 'perpanjangan.pengaju', 'logs.user']);
 
         return view('temuan.show', [

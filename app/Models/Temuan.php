@@ -42,6 +42,7 @@ class Temuan extends Model
 
     public function mandor() { return $this->belongsTo(User::class, 'mandor_id'); }
     public function area() { return $this->belongsTo(Area::class); }
+    public function lokasi() { return $this->belongsTo(Lokasi::class, 'lokasi_id'); }
     public function kategori() { return $this->belongsTo(Kategori::class, 'kategori_id'); }
     public function penutup() { return $this->belongsTo(User::class, 'ditutup_oleh'); }
     public function pics() { return $this->belongsToMany(Pic::class, 'temuan_pic'); }
@@ -61,6 +62,12 @@ class Temuan extends Model
             'kabag'  => $q->whereHas('area', fn ($a) => $a->where('kabag_id', $u->id)),
             default  => $q, // admin & manajemen
         };
+    }
+
+    /** "Mixer - Kijung" (lokasi boleh kosong pada data lama) */
+    public function areaLabel(): string
+    {
+        return $this->area->nama . ($this->lokasi ? ' - ' . $this->lokasi->nama : '');
     }
 
     public function statusLabel(): string { return self::STATUS[$this->status] ?? $this->status; }

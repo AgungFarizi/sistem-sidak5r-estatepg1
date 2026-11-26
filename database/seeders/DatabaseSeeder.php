@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Area;
 use App\Models\JadwalKerja;
 use App\Models\Kategori;
+use App\Models\Lokasi;
 use App\Models\Pic;
 use App\Models\Setting;
 use App\Models\User;
@@ -31,6 +32,13 @@ class DatabaseSeeder extends Seeder
         $areas = [];
         foreach (['Mixer', 'Workshop', 'Dipping'] as $nama) {
             $areas[$nama] = Area::firstOrCreate(['nama' => $nama], ['kabag_id' => $kabag->id]);
+        }
+
+        // Setiap area (bagian) memiliki tiga lokasi: Kijung, Lakop, Divisi 2
+        foreach ($areas as $a) {
+            foreach (Lokasi::STANDAR as $nama) {
+                Lokasi::firstOrCreate(['area_id' => $a->id, 'nama' => $nama]);
+            }
         }
 
         // Satu mandor per area: hanya dapat membuat dan melihat temuan di areanya sendiri

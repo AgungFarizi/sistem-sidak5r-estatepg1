@@ -26,6 +26,9 @@
     @case('trash') <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/> @break
     @case('trend') <path d="M3 17l6-6 4 4 8-8M15 7h6v6"/> @break
     @case('send') <path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/> @break
+    @case('arrow-up') <path d="M12 19V5M6 11l6-6 6 6"/> @break
+    @case('arrow-down') <path d="M12 5v14M6 13l6 6 6-6"/> @break
+    @case('minus') <path d="M5 12h14"/> @break
     @case('chevron-right') <path d="M9 5l7 7-7 7"/> @break
     @case('arrow-right') <path d="M5 12h14M13 6l6 6-6 6"/> @break
     @case('inbox') <path d="M4 13l2.5-7.5A1 1 0 0 1 7.4 5h9.2a1 1 0 0 1 .9.5L20 13M4 13v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5M4 13h4.5a1.5 1.5 0 0 0 1.5 1.5h4a1.5 1.5 0 0 0 1.5-1.5H20"/> @break

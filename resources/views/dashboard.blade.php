@@ -4,7 +4,7 @@
 @php
     $u = auth()->user();
     $isMandor = $u->isRole('mandor');
-    $bisaBuat = $u->isRole('mandor', 'admin');
+    $bisaBuat = $u->isRole('mandor');
 
     // Sapaan (tampilan saja)
     $jam = now()->hour;
@@ -38,6 +38,7 @@
     @if($bisaBuat)
         <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a href="{{ route('temuan.create') }}" class="btn-white"><x-icon name="camera" class="h-5 w-5"/> Buat temuan baru</a>
+            <a href="{{ route('penilaian.create') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/40 px-5 text-base font-semibold text-white hover:bg-white/10"><x-icon name="star" class="h-5 w-5"/> Beri nilai 5R</a>
             <a href="{{ route('temuan.index') }}" class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold text-white/90 hover:bg-white/10 hover:text-white">Lihat semua temuan <x-icon name="arrow-right" class="h-4 w-4"/></a>
         </div>
     @endif
@@ -71,7 +72,7 @@
                 <a href="{{ route('temuan.show', $t) }}" class="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-white sm:px-5">
                     <span class="min-w-0">
                         <span class="block text-sm font-bold">{{ $t->no_tiket }}</span>
-                        <span class="flex items-center gap-1 truncate text-xs text-muted"><x-icon name="pin" class="h-3.5 w-3.5 shrink-0"/> {{ $t->area->nama }}</span>
+                        <span class="flex items-center gap-1 truncate text-xs text-muted"><x-icon name="pin" class="h-3.5 w-3.5 shrink-0"/> {{ $t->areaLabel() }}</span>
                     </span>
                     <span class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2.5 text-sm font-semibold text-white"> Verifikasi <x-icon name="arrow-right" class="h-4 w-4"/></span>
                 </a>
@@ -124,25 +125,39 @@
     </div>
 @endif
 
-{{-- ===== Skor 5R (admin, manajemen, kabag) ===== --}}
-@if(count($skor))
-<div class="mt-8 flex items-end justify-between gap-3">
-    <h2 class="text-lg font-bold sm:text-xl">Skor 5R bulan ini</h2>
-    <a href="{{ route('skor') }}" class="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">Lihat detail <x-icon name="arrow-right" class="h-4 w-4"/></a>
+{{-- ===== Nilai 5R manual (1-5) per lokasi ===== --}}
+@php
+    $semuaLokasi = $nilai->flatMap(fn ($a) => $a['lokasi']);
+    $nNaik = $semuaLokasi->where('arah', 'naik')->count();
+    $nTurun = $semuaLokasi->where('arah', 'turun')->count();
+@endphp
+@if($nilai->isNotEmpty())
+<div class="mt-8 flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <h2 class="text-lg font-bold sm:text-xl">{{ $isMandor ? 'Nilai 5R lokasi Anda' : 'Nilai 5R per area' }}</h2>
+        <p class="mt-0.5 text-xs text-muted sm:text-sm">Skala 1 sampai 5, diisi manual oleh mandor. Perubahan dibandingkan dengan penilaian sebelumnya.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <span class="badge bg-brand-50 text-brand"><x-icon name="arrow-up" class="h-3.5 w-3.5"/> {{ $nNaik }} naik</span>
+        <span class="badge bg-red-50 text-red-700"><x-icon name="arrow-down" class="h-3.5 w-3.5"/> {{ $nTurun }} turun</span>
+        <a href="{{ route('penilaian.index') }}" class="inline-flex items-center gap-1 text-sm text-brand hover:underline">Lihat detail <x-icon name="arrow-right" class="h-4 w-4"/></a>
+    </div>
 </div>
-<div class="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
-    @foreach($skor as $s)
-        @php [$lbl, $teks, $batang] = \App\Services\Skor5R::label($s['skor']); @endphp
-        <div class="card p-4 sm:p-5">
-            <div class="flex items-center justify-between gap-2">
-                <span class="flex items-center gap-1.5 text-sm font-semibold"><x-icon name="pin" class="h-4 w-4 text-muted"/> {{ $s['area']->nama }}</span>
-                <span class="text-xs text-muted">{{ $s['jumlah'] }} temuan</span>
-            </div>
-            <div class="mt-2 flex items-baseline gap-2"><span class="text-4xl font-bold leading-none {{ $teks }}">{{ $s['skor'] }}</span><span class="text-xs text-muted">/ 100 · {{ $lbl }}</span></div>
-            <div class="mt-3 h-2 overflow-hidden rounded-full bg-line"><div class="h-full rounded-full {{ $batang }}" style="width: {{ $s['skor'] }}%"></div></div>
-        </div>
-    @endforeach
-</div>
+
+@if($isMandor)
+    <div class="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
+        @foreach($nilai->first()['lokasi'] as $s)
+            @include('partials.kartu-lokasi', ['s' => $s])
+        @endforeach
+    </div>
+    <a href="{{ route('penilaian.create') }}" class="btn-primary mt-3 w-full sm:w-auto"><x-icon name="star"/> Beri nilai 5R</a>
+@else
+    <div class="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
+        @foreach($nilai as $a)
+            @include('partials.kartu-area', ['a' => $a])
+        @endforeach
+    </div>
+@endif
 @endif
 
 {{-- ===== Temuan terbaru ===== --}}
@@ -162,7 +177,7 @@
                     <span class="truncate text-xs font-semibold text-muted">{{ $t->no_tiket }}</span>
                     <span class="badge {{ $t->statusClass() }}">{{ $t->statusLabel() }}</span>
                 </div>
-                <div class="mt-0.5 truncate font-semibold">{{ $t->area->nama }} · {{ $t->kategori->nama }}</div>
+                <div class="mt-0.5 truncate font-semibold">{{ $t->areaLabel() }} · {{ $t->kategori->nama }}</div>
                 <div class="line-clamp-1 text-sm text-muted">{{ $t->deskripsi }}</div>
                 <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                     <span class="badge {{ $t->severityClass() }}">{{ $t->severityLabel() }}</span>

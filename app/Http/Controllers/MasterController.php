@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Area;
 use App\Models\HariLibur;
+use App\Models\Lokasi;
 use App\Models\Pic;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /** CRUD data master berbasis konfigurasi: area, PIC, pengguna, hari libur */
 class MasterController extends Controller
@@ -16,9 +18,9 @@ class MasterController extends Controller
     {
         return [
             'areas' => [
-                'title' => 'Master Area', 'model' => Area::class, 'with' => ['kabag', 'pics'], 'order' => 'nama',
-                'hint'  => 'Satu area dapat memiliki beberapa PIC. Satu Kabag dapat membawahi beberapa area.',
-                'cols'  => ['nama' => 'Area', 'kabag.name' => 'Kabag', 'pics_list' => 'PIC'],
+                'title' => 'Master Area', 'model' => Area::class, 'with' => ['kabag', 'pics', 'lokasi'], 'order' => 'nama',
+                'hint'  => 'Satu area dapat memiliki beberapa PIC. Satu Kabag dapat membawahi beberapa area. Area baru otomatis mendapat lokasi Kijung, Lakop, dan Divisi 2 (ubah di Master Lokasi).',
+                'cols'  => ['nama' => 'Area', 'lokasi_list' => 'Lokasi', 'kabag.name' => 'Kabag', 'pics_list' => 'PIC'],
                 'fields' => [
                     ['name' => 'nama', 'label' => 'Nama area', 'type' => 'text', 'rules' => 'required|string|max:100|unique:areas,nama'],
                     ['name' => 'kabag_id', 'label' => 'Kabag penanggung jawab', 'type' => 'select', 'rules' => 'required|exists:users,id',
@@ -52,6 +54,16 @@ class MasterController extends Controller
                     ['name' => 'no_wa', 'label' => 'Nomor WhatsApp', 'type' => 'text', 'rules' => 'nullable|string|max:20'],
                     ['name' => 'password', 'label' => 'Password (kosongkan bila tidak diubah)', 'type' => 'password', 'rules' => 'nullable|string|min:6'],
                     ['name' => 'is_active', 'label' => 'Akun aktif', 'type' => 'check', 'rules' => 'boolean', 'default' => true],
+                ],
+            ],
+            'lokasi' => [
+                'title' => 'Master Lokasi', 'model' => Lokasi::class, 'with' => ['area'], 'order' => 'area_id',
+                'hint'  => 'Lokasi di dalam tiap area (bagian), misalnya Kijung, Lakop, dan Divisi 2. Mandor memberi nilai 5R dan mencatat temuan per lokasi.',
+                'cols'  => ['area.nama' => 'Area', 'nama' => 'Lokasi'],
+                'fields' => [
+                    ['name' => 'area_id', 'label' => 'Area', 'type' => 'select', 'rules' => 'required|exists:areas,id',
+                        'options' => Area::orderBy('nama')->pluck('nama', 'id')->all()],
+                    ['name' => 'nama', 'label' => 'Nama lokasi', 'type' => 'text', 'rules' => 'required|string|max:100'],
                 ],
             ],
             'libur' => [
@@ -100,7 +112,16 @@ class MasterController extends Controller
 
     protected function simpan(Request $r, array $def, $model, bool $baru)
     {
-        $r->validate($this->rules($def, $baru ? null : $model->id), ['area_id.required_if' => 'Area wajib dipilih untuk akun mandor.']);
+        $rules = $this->rules($def, $baru ? null : $model->id);
+        if ($model instanceof Lokasi) {
+            // nama lokasi unik di dalam satu area
+            $rules['nama'] = ['required', 'string', 'max:100',
+                Rule::unique('lokasi', 'nama')->where('area_id', $r->input('area_id'))->ignore($baru ? null : $model->id)];
+        }
+        $r->validate($rules, [
+            'area_id.required_if' => 'Area wajib dipilih untuk akun mandor.',
+            'nama.unique'         => 'Lokasi dengan nama itu sudah ada di area ini.',
+        ]);
         foreach ($def['fields'] as $f) {
             $n = $f['name'];
             if ($f['type'] === 'multi') {
@@ -127,6 +148,11 @@ class MasterController extends Controller
             }
         }
         $model->save();
+        if ($model instanceof Area && $baru) {
+            foreach (Lokasi::STANDAR as $nama) { // area baru langsung punya lokasi standar
+                Lokasi::firstOrCreate(['area_id' => $model->id, 'nama' => $nama]);
+            }
+        }
         foreach ($def['fields'] as $f) {
             if ($f['type'] === 'multi') {
                 $model->{$f['sync']}()->sync($r->input($f['name'], []));
@@ -159,7 +185,7 @@ class MasterController extends Controller
         try {
             $def['model']::findOrFail($id)->delete();
         } catch (QueryException $e) {
-            return back()->with('error', 'Data tidak dapat dihapus karena sudah dipakai oleh temuan. Nonaktifkan saja.');
+            return back()->with('error', 'Data tidak dapat dihapus karena masih dipakai (temuan, penilaian, atau lokasi di dalamnya). Hapus data turunannya lebih dulu, atau nonaktifkan.');
         }
 
         return redirect()->route('master.index', $entity)->with('ok', 'Data dihapus.');

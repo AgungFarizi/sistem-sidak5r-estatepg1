@@ -24,6 +24,12 @@ class Setting extends Model
         return self::$cache[$key] ?? $default;
     }
 
+    /** Kosongkan cache dalam proses (dipakai pengujian dan proses yang berjalan lama) */
+    public static function flushCache(): void
+    {
+        self::$cache = [];
+    }
+
     public static function put(string $key, $value): void
     {
         static::updateOrCreate(['key' => $key], ['value' => (string) $value]);

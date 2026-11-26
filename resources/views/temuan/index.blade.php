@@ -8,7 +8,7 @@
     </div>
     <div class="flex gap-2">
         <a href="{{ route('temuan.export', request()->query()) }}" class="btn-outline"><x-icon name="download"/> Ekspor CSV</a>
-        @if(auth()->user()->isRole('mandor', 'admin'))<a href="{{ route('temuan.create') }}" class="btn-primary"><x-icon name="plus"/> Temuan baru</a>@endif
+        @if(auth()->user()->isRole('mandor'))<a href="{{ route('temuan.create') }}" class="btn-primary"><x-icon name="plus"/> Temuan baru</a>@endif
     </div>
 </div>
 
@@ -16,6 +16,7 @@
     <input name="q" value="{{ request('q') }}" placeholder="Cari tiket / deskripsi" class="input sm:col-span-2 lg:col-span-4">
     <select name="status" class="input"><option value="">Semua status</option>@foreach(\App\Models\Temuan::STATUS as $k => $v)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $v }}</option>@endforeach</select>
     <select name="area_id" class="input"><option value="">Semua area</option>@foreach($areas as $a)<option value="{{ $a->id }}" @selected(request('area_id') == $a->id)>{{ $a->nama }}</option>@endforeach</select>
+    <select name="lokasi_id" class="input"><option value="">Semua lokasi</option>@foreach($lokasiList as $l)<option value="{{ $l->id }}" @selected(request('lokasi_id') == $l->id)>{{ $l->nama }}{{ auth()->user()->role === 'mandor' ? '' : ' (' . $areas->firstWhere('id', $l->area_id)?->nama . ')' }}</option>@endforeach</select>
     <select name="kategori_id" class="input"><option value="">Semua kategori 5R</option>@foreach($kategoris as $k)<option value="{{ $k->id }}" @selected(request('kategori_id') == $k->id)>{{ $k->nama }}</option>@endforeach</select>
     <select name="severity" class="input"><option value="">Semua tingkat</option>@foreach(\App\Models\Temuan::SEVERITY as $k => $v)<option value="{{ $k }}" @selected(request('severity') === $k)>{{ $v }}</option>@endforeach</select>
     <div><label class="mb-1 block text-xs text-muted">Dari tanggal</label><input type="date" name="dari" value="{{ request('dari') }}" class="input"></div>

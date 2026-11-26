@@ -16,7 +16,7 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <div class="text-sm text-muted">{{ $temuan->no_tiket }}</div>
-                <h1 class="text-xl font-bold sm:text-2xl">{{ $temuan->area->nama }} · {{ $temuan->kategori->nama }}</h1>
+                <h1 class="text-xl font-bold sm:text-2xl">{{ $temuan->areaLabel() }} · {{ $temuan->kategori->nama }}</h1>
             </div>
             <div class="flex flex-wrap gap-2">
                 <span class="badge {{ $temuan->statusClass() }}">{{ $temuan->statusLabel() }}</span>
@@ -25,6 +25,7 @@
         </div>
         <p class="mt-4 whitespace-pre-line text-sm leading-relaxed">{{ $temuan->deskripsi }}</p>
         <dl class="mt-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+            <div><dt class="text-muted">Area / lokasi</dt><dd class="font-medium">{{ $temuan->area->nama }} / {{ $temuan->lokasi?->nama ?? '-' }}</dd></div>
             <div><dt class="text-muted">Pelapor</dt><dd class="font-medium">{{ $temuan->mandor->name }}</dd></div>
             <div><dt class="text-muted">Tanggal temuan</dt><dd class="font-medium">{{ $temuan->tanggal_temuan->format('d/m/Y H:i') }}</dd></div>
             <div><dt class="text-muted">Tingkat keparahan</dt><dd><span class="badge {{ $temuan->severityClass() }}">{{ $temuan->severityLabel() }}</span></dd></div>

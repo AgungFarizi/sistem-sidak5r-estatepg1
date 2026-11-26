@@ -8,7 +8,7 @@ use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\PerpanjanganController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\PublicTindakLanjutController;
-use App\Http\Controllers\SkorController;
+use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\TemuanController;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
@@ -27,13 +27,19 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/skor-5r', [SkorController::class, 'index'])->name('skor');
+    // Nilai 5R manual (1-5) per lokasi: mandor menilai, peran lain hanya melihat
+    Route::redirect('/skor-5r', '/penilaian');
+    Route::get('/penilaian', [PenilaianController::class, 'index'])->name('penilaian.index');
+    Route::middleware(RoleMiddleware::class . ':mandor')->group(function () {
+        Route::get('/penilaian/buat', [PenilaianController::class, 'create'])->name('penilaian.create');
+        Route::post('/penilaian', [PenilaianController::class, 'store'])->name('penilaian.store');
+    });
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil');
     Route::post('/profil', [ProfilController::class, 'update'])->name('profil.update');
 
     Route::get('/temuan', [TemuanController::class, 'index'])->name('temuan.index');
     Route::get('/temuan/export', [TemuanController::class, 'export'])->name('temuan.export');
-    Route::middleware(RoleMiddleware::class . ':mandor,admin')->group(function () {
+    Route::middleware(RoleMiddleware::class . ':mandor')->group(function () {
         Route::get('/temuan/buat', [TemuanController::class, 'create'])->name('temuan.create');
         Route::post('/temuan', [TemuanController::class, 'store'])->name('temuan.store');
     });

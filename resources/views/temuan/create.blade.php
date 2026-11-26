@@ -32,6 +32,18 @@
     </div>
 
     <div>
+        <span class="label">Lokasi di {{ $areas->first()->nama }}</span>
+        <div class="grid gap-2 sm:grid-cols-3">
+            @foreach($areas->first()->lokasi as $l)
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-line p-3 has-[:checked]:border-brand has-[:checked]:bg-brand-50">
+                    <input type="radio" name="lokasi_id" value="{{ $l->id }}" class="text-brand focus:ring-brand" @checked(old('lokasi_id') == $l->id) required>
+                    <span class="flex items-center gap-1.5 text-sm font-semibold"><x-icon name="pin" class="h-4 w-4 text-muted"/> {{ $l->nama }}</span>
+                </label>
+            @endforeach
+        </div>
+    </div>
+
+    <div>
         <span class="label">Tingkat keparahan</span>
         <div class="grid gap-2 sm:grid-cols-3">
             @foreach(['ringan' => ['Ringan', 'Perbaikan tidak mendesak'], 'sedang' => ['Sedang', 'Perlu segera dibereskan'], 'berat' => ['Berat', 'Berisiko keselamatan (K3)']] as $k => [$t, $d])
