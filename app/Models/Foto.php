@@ -20,4 +20,9 @@ class Foto extends Model
     {
         Storage::disk('public')->delete($this->path);
     }
+
+    public function tersedia(): bool
+    {
+        return Storage::disk('public')->exists($this->path);
+    }
 }

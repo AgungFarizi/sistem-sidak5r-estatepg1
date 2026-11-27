@@ -25,35 +25,47 @@
 
 {{-- ===== Banner sapaan + aksi utama ===== --}}
 <section class="hero-card rise overflow-hidden rounded-3xl p-5 text-white sm:p-8">
-    <p class="text-xs font-medium uppercase tracking-wider text-white/75">{{ $tanggal }}</p>
-    <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-4xl">{{ $salam }}, {{ $namaDepan }}</h1>
-    <p class="mt-2 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
-        @if($isMandor)
-            Dokumentasikan temuan 5R, tindak lanjuti setiap perbaikan, dan pastikan lingkungan kerja selalu terjaga.
-        @else
-            Portal untuk mencatat, memantau, dan menindaklanjuti temuan sidak <strong class="text-white">5R di tempat kerja</strong>, dari temuan mandor sampai bukti perbaikan PIC.
+    <svg class="hero-silhouette pointer-events-none absolute -right-6 z-0 hidden h-56 w-auto text-white/10 sm:block sm:h-64 lg:h-72" viewBox="0 0 200 300" aria-hidden="true" focusable="false">
+        <g fill="currentColor">
+            <path d="M100 118C87 84 90 42 100 4c10 38 13 80 0 114z"/>
+            <path d="M94 120C70 100 54 68 50 30c26 16 46 48 52 90z"/>
+            <path d="M106 120c24-20 40-52 44-90-26 16-46 48-52 90z"/>
+            <path d="M90 124C62 116 34 100 14 70c32 4 62 24 82 54z"/>
+            <path d="M110 124c28-8 56-24 76-54-32 4-62 24-82 54z"/>
+            <ellipse cx="100" cy="200" rx="64" ry="90"/>
+        </g>
+    </svg>
+    <div class="relative z-10">
+        <p class="inline-flex rounded-full border border-amber-100/25 bg-amber-100/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-100">{{ $tanggal }}</p>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-4xl">{{ $salam }}, {{ $namaDepan }}</h1>
+        <p class="mt-2 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+            @if($isMandor)
+                Dokumentasikan temuan 5R, tindak lanjuti setiap perbaikan, dan pastikan lingkungan kerja selalu terjaga.
+            @else
+                Portal untuk mencatat, memantau, dan menindaklanjuti temuan sidak <strong class="text-white">5R di tempat kerja</strong>, dari temuan mandor sampai bukti perbaikan PIC.
+            @endif
+        </p>
+
+        @if($bisaBuat)
+            <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <a href="{{ route('temuan.create') }}" class="btn-create"><x-icon name="camera" class="h-5 w-5"/> Buat temuan baru</a>
+                <a href="{{ route('penilaian.create') }}" class="btn-accent min-h-12 rounded-xl px-5 text-base"><x-icon name="star" class="h-5 w-5"/> Beri nilai 5R</a>
+                <a href="{{ route('temuan.index') }}" class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold text-white/90 hover:bg-white/10 hover:text-white">Lihat semua temuan <x-icon name="arrow-right" class="h-4 w-4"/></a>
+            </div>
         @endif
-    </p>
 
-    @if($bisaBuat)
-        <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <a href="{{ route('temuan.create') }}" class="btn-white"><x-icon name="camera" class="h-5 w-5"/> Buat temuan baru</a>
-            <a href="{{ route('penilaian.create') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/40 px-5 text-base font-semibold text-white hover:bg-white/10"><x-icon name="star" class="h-5 w-5"/> Beri nilai 5R</a>
-            <a href="{{ route('temuan.index') }}" class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold text-white/90 hover:bg-white/10 hover:text-white">Lihat semua temuan <x-icon name="arrow-right" class="h-4 w-4"/></a>
-        </div>
-    @endif
-
-    @if($isMandor)
-        {{-- Alur singkat supaya mandor selalu tahu langkah berikutnya --}}
-        <ol class="mt-6 grid grid-cols-3 gap-2 rounded-2xl bg-white/10 p-3 text-center text-[11px] leading-tight text-white/90 sm:text-xs">
-            @foreach(['Foto & laporkan temuan', 'PIC memperbaiki & kirim foto', 'Anda verifikasi hasilnya'] as $i => $langkah)
-                <li class="flex flex-col items-center gap-1.5">
-                    <span class="grid h-7 w-7 place-items-center rounded-full bg-white text-sm font-bold text-brand">{{ $i + 1 }}</span>
-                    <span>{{ $langkah }}</span>
-                </li>
-            @endforeach
-        </ol>
-    @endif
+        @if($isMandor)
+            {{-- Alur singkat supaya mandor selalu tahu langkah berikutnya --}}
+            <ol class="mt-6 grid grid-cols-3 gap-2 rounded-2xl bg-white/10 p-3 text-center text-[11px] leading-tight text-white/90 sm:text-xs">
+                @foreach(['Foto & laporkan temuan', 'PIC kirim foto perbaikan', 'Anda verifikasi hasilnya'] as $i => $langkah)
+                    <li class="flex flex-col items-center gap-1.5">
+                        <span class="grid h-7 w-7 place-items-center rounded-full bg-white text-sm font-bold text-brand">{{ $i + 1 }}</span>
+                        <span>{{ $langkah }}</span>
+                    </li>
+                @endforeach
+            </ol>
+        @endif
+    </div>
 </section>
 
 {{-- ===== Perlu tindakan Anda ===== --}}
@@ -135,7 +147,7 @@
 <div class="mt-8 flex flex-wrap items-end justify-between gap-3">
     <div>
         <h2 class="text-lg font-bold sm:text-xl">{{ $isMandor ? 'Nilai 5R lokasi Anda' : 'Nilai 5R per area' }}</h2>
-        <p class="mt-0.5 text-xs text-muted sm:text-sm">Skala 1 sampai 5, diisi manual oleh mandor. Perubahan dibandingkan dengan penilaian sebelumnya.</p>
+        <p class="mt-0.5 text-xs text-muted sm:text-sm">Skala nilai 1-5, diisi manual oleh Mandor. Perubahan dibandingkan dengan penilaian sebelumnya.</p>
     </div>
     <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
         <span class="badge bg-brand-50 text-brand"><x-icon name="arrow-up" class="h-3.5 w-3.5"/> {{ $nNaik }} naik</span>
@@ -150,7 +162,7 @@
             @include('partials.kartu-lokasi', ['s' => $s])
         @endforeach
     </div>
-    <a href="{{ route('penilaian.create') }}" class="btn-primary mt-3 w-full sm:w-auto"><x-icon name="star"/> Beri nilai 5R</a>
+    <a href="{{ route('penilaian.create') }}" class="btn-accent mt-3 w-full sm:w-auto"><x-icon name="star"/> Beri nilai 5R</a>
 @else
     <div class="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
         @foreach($nilai as $a)
@@ -200,7 +212,7 @@
 
 {{-- Tombol cepat di HP: tetap terlihat saat halaman di-scroll --}}
 @if($bisaBuat)
-    <a href="{{ route('temuan.create') }}" class="btn-primary fixed bottom-4 right-4 z-30 h-14 rounded-2xl px-5 text-base shadow-xl shadow-brand/30 sm:hidden" style="margin-bottom: env(safe-area-inset-bottom)" aria-label="Buat temuan baru">
+    <a href="{{ route('temuan.create') }}" class="btn-create fixed bottom-4 right-4 z-30 h-14 rounded-2xl px-5 text-base shadow-xl shadow-red-950/30 sm:hidden" style="margin-bottom: env(safe-area-inset-bottom)" aria-label="Buat temuan baru">
         <x-icon name="plus" class="h-5 w-5"/> Buat temuan
     </a>
 @endif

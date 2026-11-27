@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\Temuan;
 use App\Services\Notifier;
 use App\Services\WorkTime;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -72,6 +73,41 @@ class TemuanController extends Controller
             }
             fclose($f);
         }, 'laporan-temuan-5r-' . now()->format('Ymd-His') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function laporanFoto(Request $r): View
+    {
+        $filter = $r->validate([
+            'tanggal' => ['nullable', 'date_format:Y-m-d'],
+            'bulan'   => ['nullable', 'integer', 'between:1,12'],
+            'tahun'   => ['nullable', 'integer', 'between:2000,2100'],
+        ]);
+
+        $query = Temuan::with([
+            'area', 'lokasi', 'kategori', 'mandor', 'fotoSebelum', 'fotoSesudah', 'tindakLanjut.pic', 'tindakLanjut.user',
+        ])->visibleTo($r->user());
+
+        if (! empty($filter['tanggal'])) {
+            $query->whereDate('tanggal_temuan', $filter['tanggal']);
+        }
+
+        if (! empty($filter['bulan'])) {
+            $query->whereMonth('tanggal_temuan', $filter['bulan']);
+        }
+
+        if (! empty($filter['tahun'])) {
+            $query->whereYear('tanggal_temuan', $filter['tahun']);
+        }
+
+        return view('temuan.laporan-foto', [
+            'items' => $query->latest('tanggal_temuan')->get(),
+            'filter' => $filter,
+            'bulanList' => [
+                1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+            ],
+        ]);
     }
 
     public function create(Request $r)

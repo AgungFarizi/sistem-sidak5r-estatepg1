@@ -6,7 +6,8 @@
         <h1 class="text-2xl font-bold">Daftar Temuan</h1>
         <p class="text-sm text-muted">{{ $items->total() }} temuan ditemukan</p>
     </div>
-    <div class="flex gap-2">
+    <div class="flex flex-wrap gap-2">
+        @if(auth()->user()->isRole('admin', 'mandor', 'kabag'))<a href="{{ route('temuan.laporan-foto') }}" class="btn-outline"><x-icon name="download"/> Laporan Foto</a>@endif
         <a href="{{ route('temuan.export', request()->query()) }}" class="btn-outline"><x-icon name="download"/> Ekspor CSV</a>
         @if(auth()->user()->isRole('mandor'))<a href="{{ route('temuan.create') }}" class="btn-primary"><x-icon name="plus"/> Temuan baru</a>@endif
     </div>

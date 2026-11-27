@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Masuk · Sidak Internal 5R</title>
+    <title>Masuk | Sidak Internal 5R</title>
     <meta name="theme-color" content="#18833d">
     @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -27,7 +27,7 @@
         .lg-hero::before { content: ''; position: absolute; z-index: -1; width: 22rem; height: 22rem; right: -9rem; top: -10rem; border-radius: 50%;
                            background: radial-gradient(closest-side, rgba(255,255,255,.20), transparent); }
         .lg-eyebrow { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: .02em;
-                      background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.22); }
+                      background: rgba(249,170,29,.14); border: 1px solid rgba(249,170,29,.38); }
         .lg-eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 4px rgba(249,170,29,.28); }
         .lg-title { margin: 0; font-size: clamp(30px, 3.6vw, 42px); line-height: 1.1; font-weight: 800; letter-spacing: -.025em; }
         .lg-title span { display: block; color: var(--acc); white-space: nowrap; }
@@ -37,12 +37,6 @@
         .lg-chips li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; font-size: 12px; font-weight: 600;
                        background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); }
         .lg-chips b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--acc); color: var(--ink); font-size: 11px; font-weight: 800; }
-        .lg-feat { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-        .lg-feat li { display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 1.4; color: rgba(255,255,255,.93); }
-        .lg-feat .ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); }
-        .lg-feat svg { width: 19px; height: 19px; }
-
-
         /* --- Siluet nanas (hiasan latar panel hijau) --- */
         .lg-nanas { position: absolute; z-index: -1; color: #fff; pointer-events: none; }
         .lg-nanas-1 { width: 17rem; height: 25.5rem; right: -3.2rem; bottom: -5rem; opacity: .10; transform: rotate(14deg); animation: lg-sway 10s ease-in-out infinite; }
@@ -105,16 +99,28 @@
             .lg-title { font-size: 28px; }
             .lg-title span { display: inline-block; }
             .lg-lead { font-size: 14px; line-height: 1.55; }
-            .lg-feat { display: none; }
-            .lg-form { padding: 28px 24px 30px; }
+            .lg-form { padding: 24px 22px 26px; }
+            .lg-form h2 { font-size: 24px; }
+            .lg-sub { margin: 5px 0 20px; font-size: 13.5px; }
+            .lg-label { margin-bottom: 5px; font-size: 13px; }
+            .lg-in { height: 46px; }
+            .lg-eye { width: 36px; height: 36px; }
+            .lg-form form > div + div { margin-top: 12px !important; }
+            .lg-row { margin: 12px 0 16px; }
+            .lg-check { gap: 8px; font-size: 13px; }
+            .lg-check input { width: 16px; height: 16px; }
+            .lg-btn { height: 48px; font-size: 15px; }
+            .lg-help { margin-top: 16px; padding-top: 14px; font-size: 12.5px; }
         }
         @media (max-width: 420px) {
             .lg-main { padding: 16px 12px 28px; }
             .lg-hero { padding: 22px 20px 24px; }
             .lg-title { font-size: 25px; }
             .lg-chips li { font-size: 12px; padding-right: 10px; }
-            .lg-form { padding: 24px 20px 26px; }
-            .lg-form h2 { font-size: 23px; }
+            .lg-form { padding: 20px 18px 22px; }
+            .lg-form h2 { font-size: 22px; }
+            .lg-sub { margin-bottom: 18px; font-size: 13px; }
+            .lg-row { margin: 10px 0 14px; }
         }
         @media (prefers-reduced-motion: reduce) {
             .lg-rise, .lg-alert.err,
@@ -153,25 +159,20 @@
                 <svg class="lg-nanas lg-nanas-1" viewBox="0 0 200 300" aria-hidden="true"><use href="#lg-nanas"/></svg>
                 <svg class="lg-nanas lg-nanas-2" viewBox="0 0 200 300" aria-hidden="true"><use href="#lg-nanas"/></svg>
                 <svg class="lg-nanas lg-nanas-3" viewBox="0 0 200 300" aria-hidden="true"><use href="#lg-nanas"/></svg>
-                <span class="lg-eyebrow lg-rise" style="--d:.1s"><i></i> Sistem Sidak 5R Tempat Kerja</span>
+                <span class="lg-eyebrow lg-rise" style="--d:.1s"><i></i>Estate Plantation Group 1</span>
                 <h1 class="lg-title lg-rise" style="--d:.15s">Sidak Internal 5R <span>Estate PG1</span></h1>
-                <p class="lg-lead lg-rise" style="--d:.2s">Catat temuan <strong>Ringkas, Rapi, Resik, Rawat, Rajin</strong> saat sidak, pantau tindak lanjut PIC, dan simpan bukti perbaikannya.</p>
+                <p class="lg-lead lg-rise" style="--d:.2s"> Budaya 5R menjadi kunci dalam mewujudkan lingkungan kerja yang tertata, bersih, aman, dan efisien, sekaligus membangun kedisiplinan serta tanggung jawab dalam setiap aktivitas kerja.</p>
                 <ul class="lg-chips lg-rise" style="--d:.25s" aria-label="Lima prinsip 5R">
                     @foreach(['Ringkas', 'Rapi', 'Resik', 'Rawat', 'Rajin'] as $i => $r)
                         <li><b>{{ $i + 1 }}</b>{{ $r }}</li>
                     @endforeach
-                </ul>
-                <ul class="lg-feat lg-rise" style="--d:.3s">
-                    <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span>Catat temuan lengkap dengan foto langsung dari HP</li>
-                    <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg></span>PIC menerima tugas dan mengirim bukti perbaikan</li>
-                    <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg></span>Verifikasi hasil dan pantau skor 5R tiap area</li>
                 </ul>
             </aside>
 
             {{-- ===== Panel kanan: form login ===== --}}
             <section class="lg-form">
                 <h2 class="lg-rise" style="--d:.1s">Selamat datang</h2>
-                <p class="lg-sub lg-rise" style="--d:.14s">Masuk untuk melanjutkan ke Sidak Internal 5R.</p>
+                <p class="lg-sub lg-rise" style="--d:.14s">Masuk untuk melanjutkan ke  sistem Sidak Internal 5R.</p>
 
                 @foreach(['ok' => 'ok', 'warning' => 'warn', 'error' => 'err'] as $kunci => $kelas)
                     @if(session($kunci))<div class="lg-alert {{ $kelas }}" role="status">{{ session($kunci) }}</div>@endif
@@ -216,13 +217,13 @@
                     </button>
                 </form>
 
-                <p class="lg-help lg-rise" style="--d:.34s">Lupa password atau akun belum aktif? Hubungi admin sistem.</p>
+                <p class="lg-help lg-rise" style="--d:.34s">Lupa password atau buat akun? Hubungi admin sistem.</p>
             </section>
         </div>
     </main>
 
     <footer class="border-t border-line bg-white py-4 text-center text-xs text-muted">
-        Sidak Internal 5R · Manajemen &amp; K3
+        Sidak Internal 5R - Estate PG1 v1.1
     </footer>
 
     <script>

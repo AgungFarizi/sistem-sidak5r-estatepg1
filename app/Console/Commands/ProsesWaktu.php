@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Temuan;
+use App\Services\EskalasiTemuan;
 use App\Services\Notifier;
 use App\Services\WorkTime;
 use Illuminate\Console\Command;
@@ -10,30 +11,27 @@ use Illuminate\Console\Command;
 class ProsesWaktu extends Command
 {
     protected $signature = 'sidak:proses';
-    protected $description = 'Kirim reminder dan eskalasi ke Kabag (hanya pada jam kerja)';
+    protected $description = 'Kirim reminder pada jam kerja dan eskalasi deadline ke Kabag';
 
     public function handle(): int
     {
         $now = now();
-        if (! WorkTime::isWorking($now)) {
-            $this->info('Di luar jam kerja, tidak ada yang diproses.');
-
-            return self::SUCCESS;
-        }
+        $sedangJamKerja = WorkTime::isWorking($now);
+        $eskalasiTemuan = app(EskalasiTemuan::class);
 
         $diproses = 0;
         Temuan::with(['area.kabag', 'kategori', 'mandor', 'pics'])
-            ->whereIn('status', ['open', 'dikirim_ke_pic', 'revisi'])
-            ->each(function (Temuan $t) use ($now, &$diproses) {
+            ->whereIn('status', ['open', 'dikirim_ke_pic', 'revisi', 'menunggu_verifikasi'])
+            ->each(function (Temuan $t) use ($now, $sedangJamKerja, $eskalasiTemuan, &$diproses) {
                 if ($now->gte($t->deadline_terbaru)) {
-                    // Eskalasi ditunda selama ada pengajuan perpanjangan yang belum diputuskan
-                    if (! $t->eskalasi_at && ! $t->perpanjangan()->where('status', 'menunggu')->exists()) {
-                        Notifier::eskalasi($t);
-                        $t->update(['status' => 'eskalasi_kabag', 'eskalasi_at' => $now, 'pernah_eskalasi' => true]);
-                        $t->log('eskalasi', 'Deadline terlewat tanpa foto perbaikan; diteruskan ke Kabag');
+                    if ($eskalasiTemuan->proses($t)) {
                         $diproses++;
                     }
 
+                    return;
+                }
+
+                if (! $sedangJamKerja || $t->status === 'menunggu_verifikasi') {
                     return;
                 }
 

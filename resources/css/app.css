@@ -148,9 +148,26 @@
         background: radial-gradient(closest-side, rgb(255 255 255 / .16), transparent);
     }
 
-    /* Tombol putih di atas banner hijau */
-    .btn-white {
-        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 text-base font-bold text-brand shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0;
+    .hero-silhouette {
+        top: 50%;
+        transform: translateY(-50%);
+        transform-origin: 50% 85%;
+        animation: hero-silhouette-sway 9s ease-in-out infinite;
+    }
+
+    @keyframes hero-silhouette-sway {
+        0%, 100% {
+            transform: translateY(-50%) rotate(-2deg);
+        }
+
+        50% {
+            transform: translateY(calc(-50% - 7px)) rotate(2deg);
+        }
+    }
+
+    /* Aksi utama buat temuan di dashboard */
+    .btn-create {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-red-600 px-6 text-base font-bold text-white shadow-lg shadow-red-950/20 transition hover:-translate-y-0.5 hover:bg-red-700 hover:shadow-xl active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark;
     }
 
     /* Kartu angka ringkasan */
@@ -177,8 +194,9 @@
 
     @media (prefers-reduced-motion: reduce) {
 
+        .hero-silhouette,
         .rise,
-        .btn-white,
+        .btn-create,
         .stat-card {
             animation: none;
             transition: none;

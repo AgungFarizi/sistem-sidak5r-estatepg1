@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -25,11 +26,27 @@ class AuthController extends Controller
         return back()->withErrors(['username' => 'Username atau password salah, atau akun tidak aktif.'])->onlyInput('username');
     }
 
-    public function logout(Request $r)
+    public function logout(Request $r): RedirectResponse
     {
+        $tujuan = $r->input('tujuan');
+
         Auth::logout();
         $r->session()->invalidate();
         $r->session()->regenerateToken();
+
+        if ($tujuan === 'portal_utama') {
+            $portalUtama = config('sidak.portal_url');
+
+            if (is_string($portalUtama) && $portalUtama !== '' && $portalUtama !== '#') {
+                return redirect()->away($portalUtama);
+            }
+
+            return redirect()->route('portal.system');
+        }
+
+        if ($tujuan === 'portal_sistem') {
+            return redirect()->route('portal.system');
+        }
 
         return redirect()->route('login');
     }

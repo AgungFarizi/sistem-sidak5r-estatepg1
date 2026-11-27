@@ -15,18 +15,20 @@ class Notifier
         return [
             "Tiket: {$t->no_tiket}",
             "Area: {$t->area->nama}",
-            "Lokasi: " . ($t->lokasi?->nama ?? '-'),
+            'Lokasi: '.($t->lokasi?->nama ?? '-'),
             "Kategori: {$t->kategori->nama}",
             "Tingkat: {$t->severityLabel()}",
             "Pelapor: {$t->mandor->name}",
             "Temuan: {$t->deskripsi}",
-            'Deadline: ' . $t->deadline_terbaru->format('d/m/Y H:i'),
+            'Deadline: '.$t->deadline_terbaru->format('d/m/Y H:i'),
         ];
     }
 
-    protected static function media(Temuan $t): ?string
+    protected static function media(Temuan $t, bool $fotoSesudah = false): ?string
     {
-        $foto = $t->fotoSebelum()->first();
+        $foto = $fotoSesudah
+            ? $t->fotoSesudah()->latest('id')->first() ?? $t->fotoSebelum()->first()
+            : $t->fotoSebelum()->first();
         $url = $foto?->url();
         if (! $url || preg_match('#//(localhost|127\.0\.0\.1|.*\.test)#', $url)) {
             return null; // gateway tidak bisa mengakses alamat lokal
@@ -41,13 +43,13 @@ class Notifier
             return;
         }
         $log = NotifikasiLog::create([
-            'temuan_id'        => $t?->id,
-            'tujuan'           => $nomor,
-            'jenis'            => $jenis,
-            'isi'              => $isi,
-            'media_url'        => $media,
+            'temuan_id' => $t?->id,
+            'tujuan' => $nomor,
+            'jenis' => $jenis,
+            'isi' => $isi,
+            'media_url' => $media,
             'pengirim_user_id' => $pengirim?->id,
-            'status'           => 'antri',
+            'status' => 'antri',
         ]);
 
         // Bila antrian = sync dan gateway menolak, job melempar exception. Jangan sampai
@@ -61,14 +63,28 @@ class Notifier
     }
 
     /** Notifikasi awal (atau ulang) ke semua PIC */
-    public static function temuanBaru(Temuan $t, string $judul = '[Sidak 5R]'): int
+    public static function temuanBaru(Temuan $t, string $judul = 'SIDAK 5R - Keselamatan dan Kesehatan Kerja'): int
     {
         $t->loadMissing('area', 'lokasi', 'kategori', 'mandor', 'pics');
-        $isi = implode("\n", array_merge(["{$judul} Temuan baru"], self::ringkas($t), [
+        $isi = implode("\n", [
+            "*{$judul}*",
             '',
-            'Mohon perbaiki dan kirim foto hasil perbaikan lewat link:',
+            '*Rincian temuan*',
+            "No. tiket: {$t->no_tiket}",
+            "Area/lokasi: {$t->areaLabel()}",
+            "Kategori: {$t->kategori->nama}",
+            "Tingkat risiko: {$t->severityLabel()}",
+            "Pelapor: {$t->mandor->name}",
+            'Batas perbaikan: '.$t->deadline_terbaru->format('d/m/Y H:i'),
+            '',
+            '*Uraian temuan*',
+            $t->deskripsi,
+            '',
+            'Mohon lakukan perbaikan dan kirim foto bukti setelah selesai melalui tautan berikut:',
             $t->picUrl(),
-        ]));
+            '',
+            'Terima kasih atas perhatian dan kerja samanya.',
+        ]);
         foreach ($t->pics as $pic) {
             self::kirim($t, $pic->no_wa, 'awal', $isi, self::media($t), $t->mandor);
         }
@@ -79,31 +95,38 @@ class Notifier
     public static function reminder(Temuan $t, int $no, int $sisaMenit): void
     {
         $t->loadMissing('area', 'lokasi', 'kategori', 'mandor', 'pics');
-        $sisa = intdiv($sisaMenit, 60) . ' jam ' . ($sisaMenit % 60) . ' menit kerja';
+        $sisa = intdiv($sisaMenit, 60).' jam '.($sisaMenit % 60).' menit kerja';
         $isi = "[Pengingat {$no}] Tiket {$t->no_tiket} ({$t->areaLabel()}) belum ada foto perbaikan.\n"
-             . "Sisa waktu: {$sisa}.\nKirim foto lewat link: {$t->picUrl()}";
+             ."Sisa waktu: {$sisa}.\nKirim foto lewat link: {$t->picUrl()}";
         foreach ($t->pics as $pic) {
             self::kirim($t, $pic->no_wa, "reminder{$no}", $isi, null, $t->mandor);
         }
     }
 
-    public static function eskalasi(Temuan $t): void
+    public static function eskalasi(Temuan $t, bool $fotoSudahMasuk = false): void
     {
         $t->loadMissing('area.kabag', 'lokasi', 'kategori', 'mandor', 'pics');
         $pics = $t->pics->pluck('nama')->join(', ') ?: '-';
-        $isi = implode("\n", array_merge(['[Eskalasi] Temuan melewati deadline'], self::ringkas($t), [
+        $judul = $fotoSudahMasuk
+            ? '[Laporan keterlambatan] Foto perbaikan diterima setelah deadline'
+            : '[Eskalasi] Temuan melewati deadline';
+        $instruksi = $fotoSudahMasuk
+            ? 'Foto perbaikan sudah diterima dan menunggu verifikasi mandor.'
+            : 'Lihat detail dan pilih tindakan:';
+        $isi = implode("\n", array_merge([$judul], self::ringkas($t), [
             "PIC: {$pics}",
             '',
-            'Lihat detail dan pilih tindakan:',
+            $instruksi,
             route('temuan.show', $t),
         ]));
         $kabag = $t->area->kabag;
         if ($kabag) {
-            self::kirim($t, $kabag->no_wa, 'eskalasi', $isi, self::media($t), $t->mandor);
+            self::kirim($t, $kabag->no_wa, $fotoSudahMasuk ? 'eskalasi_foto' : 'eskalasi', $isi, self::media($t, $fotoSudahMasuk), $t->mandor);
         }
-        // PIC tetap diberi tahu
-        foreach ($t->pics as $pic) {
-            self::kirim($t, $pic->no_wa, 'eskalasi_pic', "[Eskalasi] Tiket {$t->no_tiket} ({$t->areaLabel()}) sudah diteruskan ke Kabag karena melewati deadline. Segera kirim foto perbaikan: {$t->picUrl()}", null, $t->mandor);
+        if (! $fotoSudahMasuk) {
+            foreach ($t->pics as $pic) {
+                self::kirim($t, $pic->no_wa, 'eskalasi_pic', "[Eskalasi] Tiket {$t->no_tiket} ({$t->areaLabel()}) sudah diteruskan ke Kabag karena melewati deadline. Segera kirim foto perbaikan: {$t->picUrl()}", null, $t->mandor);
+            }
         }
         // Temuan berat: K3 ikut ditembuskan
         if ($t->severity === 'berat') {
@@ -117,7 +140,7 @@ class Notifier
     {
         $t->loadMissing('area', 'lokasi', 'mandor', 'pics');
         $isi = "[Revisi] Perbaikan tiket {$t->no_tiket} ({$t->areaLabel()}) belum sesuai.\nCatatan {$t->mandor->name}: {$catatan}\n"
-             . 'Deadline baru: ' . $t->deadline_terbaru->format('d/m/Y H:i') . "\nKirim ulang foto: {$t->picUrl()}";
+             .'Deadline baru: '.$t->deadline_terbaru->format('d/m/Y H:i')."\nKirim ulang foto: {$t->picUrl()}";
         foreach ($t->pics as $pic) {
             self::kirim($t, $pic->no_wa, 'revisi', $isi, null, $t->mandor);
         }
@@ -135,7 +158,7 @@ class Notifier
     public static function deadlineDiperpanjang(Temuan $t): void
     {
         $t->loadMissing('area', 'lokasi', 'mandor', 'pics');
-        $isi = "[Info] Deadline tiket {$t->no_tiket} ({$t->areaLabel()}) diperpanjang sampai " . $t->deadline_terbaru->format('d/m/Y H:i') . ".\nLink: {$t->picUrl()}";
+        $isi = "[Info] Deadline tiket {$t->no_tiket} ({$t->areaLabel()}) diperpanjang sampai ".$t->deadline_terbaru->format('d/m/Y H:i').".\nLink: {$t->picUrl()}";
         foreach ($t->pics as $pic) {
             self::kirim($t, $pic->no_wa, 'perpanjangan', $isi, null, $t->mandor);
         }
@@ -145,7 +168,7 @@ class Notifier
     public static function fotoMasuk(Temuan $t, string $oleh): void
     {
         $t->loadMissing('area', 'lokasi', 'mandor');
-        $isi = "[Verifikasi] Foto perbaikan tiket {$t->no_tiket} ({$t->areaLabel()}) dari {$oleh} sudah masuk.\nSilakan verifikasi: " . route('temuan.show', $t);
+        $isi = "[Verifikasi] Foto perbaikan tiket {$t->no_tiket} ({$t->areaLabel()}) dari {$oleh} sudah masuk.\nSilakan verifikasi: ".route('temuan.show', $t);
         self::kirim($t, $t->mandor->no_wa, 'foto_masuk', $isi, null, null);
     }
 }

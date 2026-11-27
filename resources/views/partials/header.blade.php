@@ -5,6 +5,7 @@
     if ($u) {
         $nav[] = ['Dashboard', 'dashboard', 'home', 'dashboard'];
         $nav[] = ['Daftar Temuan', 'temuan.index', 'list', 'temuan.index'];
+        if ($u->isRole('admin', 'mandor', 'kabag')) $nav[] = ['Laporan Foto Temuan', 'temuan.laporan-foto', 'download', 'temuan.laporan-foto'];
         if ($u->isRole('mandor')) $nav[] = ['Buat Temuan Baru', 'temuan.create', 'plus', 'temuan.create'];
         if ($u->isRole('mandor')) $nav[] = ['Beri Nilai 5R', 'penilaian.create', 'check', 'penilaian.create'];
         $nav[] = ['Nilai 5R', 'penilaian.index', 'star', 'penilaian.index'];
@@ -34,10 +35,33 @@
         </a>
 
         <div class="flex shrink-0 items-center gap-2 sm:gap-3">
-            <a href="{{ config('sidak.portal_url') }}" class="btn-pill" title="Portal Utama">
-                <x-icon name="globe" class="h-[18px] w-[18px] text-muted"/>
-                <span class="hidden sm:inline">Portal Utama</span>
-            </a>
+            @if($u)
+                <form method="POST" action="{{ route('logout') }}" class="inline-flex">
+                    @csrf
+                    <input type="hidden" name="tujuan" value="portal_utama">
+                    <button type="submit" class="btn-pill" title="Portal Utama">
+                        <x-icon name="globe" class="h-[18px] w-[18px] text-muted"/>
+                        <span class="hidden sm:inline">Portal Utama</span>
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('logout') }}" class="inline-flex">
+                    @csrf
+                    <input type="hidden" name="tujuan" value="portal_sistem">
+                    <button type="submit" class="btn-pill" title="Portal Sistem">
+                        <x-icon name="home" class="h-[18px] w-[18px] text-muted"/>
+                        <span class="hidden sm:inline">Portal Sistem</span>
+                    </button>
+                </form>
+            @else
+                <a href="{{ config('sidak.portal_url') }}" class="btn-pill" title="Portal Utama">
+                    <x-icon name="globe" class="h-[18px] w-[18px] text-muted"/>
+                    <span class="hidden sm:inline">Portal Utama</span>
+                </a>
+                <a href="{{ route('portal.system') }}" class="btn-pill" title="Portal Sistem">
+                    <x-icon name="home" class="h-[18px] w-[18px] text-muted"/>
+                    <span class="hidden sm:inline">Portal Sistem</span>
+                </a>
+            @endif
 
             @if($u)
             <details class="relative" data-menu>

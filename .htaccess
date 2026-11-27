@@ -1,0 +1,7 @@
+RewriteEngine On
+
+# InfinityFree does not support Laravel's public/storage symlink.
+RewriteRule ^storage/(.*)$ /storage/app/public/$1 [END]
+
+# Send all other requests through Laravel's public web root.
+RewriteRule (.*) /public/$1 [L]

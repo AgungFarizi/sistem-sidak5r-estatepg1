@@ -1,0 +1,201 @@
+@php
+    $bagianPeriode = [];
+    if (! empty($filter['tanggal'])) {
+        $bagianPeriode[] = 'Tanggal ' . \Illuminate\Support\Carbon::createFromFormat('Y-m-d', $filter['tanggal'])->format('d/m/Y');
+    }
+    if (! empty($filter['bulan'])) {
+        $bagianPeriode[] = $bulanList[(int) $filter['bulan']];
+    }
+    if (! empty($filter['tahun'])) {
+        $bagianPeriode[] = $filter['tahun'];
+    }
+    $labelPeriode = $bagianPeriode === [] ? 'Semua periode' : implode(' · ', $bagianPeriode);
+@endphp
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Laporan Hasil Sidak | Sidak Internal 5R</title>
+    <meta name="theme-color" content="#18833d">
+    @include('partials.favicon')
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        @page { size: A4 landscape; margin: 10mm; }
+        .report-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+        .report-photo-missing { display: grid; width: 100%; aspect-ratio: 4 / 3; place-items: center; padding: 8px; background: #f1f5f9; color: #64748b; text-align: center; }
+
+        @media print {
+            body { background: #fff !important; }
+            header, footer, .no-print { display: none !important; }
+            .report-main { width: 100% !important; max-width: none !important; padding: 0 !important; }
+            .report-table-wrap { overflow: visible !important; border: 0 !important; }
+            .report-table { width: 100% !important; min-width: 0 !important; table-layout: fixed; border-collapse: collapse !important; }
+            .report-table th, .report-table td { border: 1px solid #cbd5e1 !important; padding: 5px !important; font-size: 8pt !important; vertical-align: top; }
+            .report-table th { background: #eaf3ec !important; color: #17231b !important; print-color-adjust: exact; }
+            .report-table th:nth-child(1) { width: 4% !important; }
+            .report-table th:nth-child(2) { width: 12% !important; }
+            .report-table th:nth-child(3) { width: 15% !important; }
+            .report-table th:nth-child(4) { width: 29% !important; }
+            .report-table th:nth-child(5) { width: 30% !important; }
+            .report-table th:nth-child(6) { width: 10% !important; }
+            .report-photo-grid { display: block; }
+            .report-photo-grid figure { margin-bottom: 3mm; break-inside: avoid; page-break-inside: avoid; }
+            .report-photo { height: 48mm; max-height: none; aspect-ratio: auto; object-fit: contain; background: #f8fafc; }
+            .report-photo-missing { height: 48mm; aspect-ratio: auto; }
+            .report-row { break-inside: auto; page-break-inside: auto; }
+            .report-note { font-size: 7.5pt !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-canvas text-ink antialiased">
+    @include('partials.header')
+
+    <main class="report-main mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-8 lg:px-16">
+        <div class="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
+            <a href="{{ route('temuan.index') }}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
+                <x-icon name="arrow-left"/> Kembali ke daftar temuan
+            </a>
+            <button type="button" onclick="window.print()" class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#FA3518] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#e02f16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">
+                <x-icon name="download"/> Cetak / Simpan PDF
+            </button>
+        </div>
+
+        <section class="card p-5 sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-brand">Sidak Internal 5R - Estate PG1</p>
+                    <h1 class="mt-1 text-2xl font-bold">Laporan Hasil Sidak </h1>
+                    <p class="mt-1 text-sm text-muted">Foto saat sidak, keterangan mandor, foto setelah tindakan, dan catatan tindak lanjut.</p>
+                </div>
+                <div class="rounded-xl bg-brand-50 px-4 py-2 text-sm text-brand">
+                    <span class="font-semibold">{{ $items->count() }}</span> temuan - {{ $labelPeriode }}
+                </div>
+            </div>
+
+            @if($errors->any())
+                <div class="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ $errors->first() }}</div>
+            @endif
+
+            <form method="GET" action="{{ route('temuan.laporan-foto') }}" class="no-print mt-5 rounded-xl border border-line bg-pill p-4">
+                <p class="mb-3 text-sm font-semibold">Pilih periode laporan</p>
+                <div class="grid gap-3 sm:grid-cols-3">
+                    <div>
+                        <label for="filter-tanggal" class="label">Tanggal tertentu</label>
+                        <input id="filter-tanggal" type="date" name="tanggal" value="{{ $filter['tanggal'] ?? '' }}" class="input">
+                    </div>
+                    <div>
+                        <label for="filter-bulan" class="label">Bulan</label>
+                        <select id="filter-bulan" name="bulan" class="input">
+                            <option value="">Semua bulan</option>
+                            @foreach($bulanList as $nomorBulan => $namaBulan)
+                                <option value="{{ $nomorBulan }}" @selected((int) ($filter['bulan'] ?? 0) === $nomorBulan)>{{ $namaBulan }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filter-tahun" class="label">Tahun</label>
+                        <input id="filter-tahun" type="number" name="tahun" min="2000" max="2100" value="{{ $filter['tahun'] ?? '' }}" class="input" placeholder="Contoh: {{ now()->year }}">
+                    </div>
+                </div>
+                <p class="mt-2 text-xs text-muted">Filter tanggal, bulan, dan tahun dapat digabung. Jika dikosongkan, semua periode yang dapat Anda akses akan ditampilkan.</p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button class="btn-primary"><x-icon name="check"/> Tampilkan laporan</button>
+                    <a href="{{ route('temuan.laporan-foto') }}" class="btn-outline">Atur ulang</a>
+                </div>
+            </form>
+        </section>
+
+        <div class="report-table-wrap mt-5 overflow-x-auto rounded-xl border border-line bg-white">
+            <table class="report-table min-w-[1100px] w-full border-collapse text-left text-xs">
+                <thead class="bg-brand-50 text-ink">
+                    <tr>
+                        <th class="w-10 px-3 py-3 font-semibold">No.</th>
+                        <th class="w-32 px-3 py-3 font-semibold">Tanggal / Tiket</th>
+                        <th class="w-44 px-3 py-3 font-semibold">Area / Pelapor</th>
+                        <th class="w-[27%] px-3 py-3 font-semibold">Foto saat sidak - keterangan mandor</th>
+                        <th class="w-[29%] px-3 py-3 font-semibold">Foto setelah tindakan - catatan</th>
+                        <th class="w-32 px-3 py-3 font-semibold">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @forelse($items as $nomor => $temuan)
+                        <tr class="report-row align-top">
+                            <td class="px-3 py-3 font-semibold">{{ $nomor + 1 }}</td>
+                            <td class="px-3 py-3">
+                                <div class="font-semibold">{{ $temuan->tanggal_temuan->format('d/m/Y H:i') }}</div>
+                                <div class="mt-1 text-muted">{{ $temuan->no_tiket }}</div>
+                            </td>
+                            <td class="px-3 py-3">
+                                <div class="font-semibold">{{ $temuan->area?->nama ?? '-' }}</div>
+                                <div>{{ $temuan->lokasi?->nama ?? 'Tanpa lokasi' }}</div>
+                                <div class="mt-2 text-muted">Mandor: {{ $temuan->mandor?->name ?? '-' }}</div>
+                                <div class="mt-1 text-muted">Kategori: {{ $temuan->kategori?->nama ?? '-' }}</div>
+                            </td>
+                            <td class="px-3 py-3">
+                                @if($temuan->fotoSebelum->isNotEmpty())
+                                    <div class="report-photo-grid grid grid-cols-2 gap-2">
+                                        @foreach($temuan->fotoSebelum as $foto)
+                                            <figure class="min-w-0">
+                                                @if($foto->tersedia())
+                                                    <img src="{{ $foto->url() }}" alt="Foto saat sidak {{ $temuan->no_tiket }}" class="report-photo rounded-lg border border-line" loading="eager">
+                                                @else
+                                                    <div class="report-photo-missing rounded-lg">Foto sudah dihapus sesuai masa simpan</div>
+                                                @endif
+                                                <figcaption class="report-note mt-1 truncate text-[10px] text-muted">{{ $foto->uploader ?: ($temuan->mandor?->name ?? 'Mandor') }}</figcaption>
+                                            </figure>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="text-muted">Tidak ada foto saat sidak.</p>
+                                @endif
+                                <div class="report-note mt-2 rounded-lg bg-pill p-2">
+                                    <strong>Keterangan mandor</strong>
+                                    <p class="mt-1 whitespace-pre-line">{{ $temuan->deskripsi }}</p>
+                                </div>
+                            </td>
+                            <td class="px-3 py-3">
+                                @if($temuan->fotoSesudah->isNotEmpty())
+                                    <div class="report-photo-grid grid grid-cols-2 gap-2">
+                                        @foreach($temuan->fotoSesudah as $foto)
+                                            <figure class="min-w-0">
+                                                @if($foto->tersedia())
+                                                    <img src="{{ $foto->url() }}" alt="Foto setelah tindakan {{ $temuan->no_tiket }}" class="report-photo rounded-lg border border-line" loading="eager">
+                                                @else
+                                                    <div class="report-photo-missing rounded-lg">Foto sudah dihapus sesuai masa simpan</div>
+                                                @endif
+                                                <figcaption class="report-note mt-1 truncate text-[10px] text-muted">{{ $foto->uploader ?: 'PIC' }}</figcaption>
+                                            </figure>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="text-muted">Belum ada foto setelah tindakan.</p>
+                                @endif
+
+                                @php($catatanTindakLanjut = $temuan->tindakLanjut->filter(fn ($tindakLanjut) => filled($tindakLanjut->catatan)))
+                                @forelse($catatanTindakLanjut as $tindakLanjut)
+                                    <div class="report-note mt-2 rounded-lg bg-pill p-2">
+                                        <div class="text-[10px] text-muted">{{ $tindakLanjut->created_at?->format('d/m/Y H:i') }} · {{ $tindakLanjut->pic?->nama ?? $tindakLanjut->user?->name ?? 'Pelaksana' }}</div>
+                                        <p class="mt-1 whitespace-pre-line">{{ $tindakLanjut->catatan }}</p>
+                                    </div>
+                                @empty
+                                    <p class="report-note mt-2 text-muted">Belum ada keterangan tindakan.</p>
+                                @endforelse
+                            </td>
+                            <td class="px-3 py-3"><span class="badge {{ $temuan->statusClass() }}">{{ $temuan->statusLabel() }}</span></td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-4 py-10 text-center text-sm text-muted">Tidak ada temuan pada periode yang dipilih.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer class="border-t border-line bg-white py-4 text-center text-xs text-muted">Sidak Internal 5R · Estate PG1</footer>
+</body>
+</html>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Temuan;
+use App\Services\EskalasiTemuan;
 use App\Services\Notifier;
 use Illuminate\Http\Request;
 
@@ -39,6 +40,7 @@ class PublicTindakLanjutController extends Controller
         $t->update(['status' => 'menunggu_verifikasi']);
         $t->log('foto perbaikan', "Foto perbaikan diunggah oleh PIC {$pic->nama}");
         Notifier::fotoMasuk($t, $pic->nama);
+        app(EskalasiTemuan::class)->proses($t, true);
 
         return back()->with('ok', 'Terima kasih. Foto perbaikan sudah terkirim dan menunggu verifikasi mandor.');
     }

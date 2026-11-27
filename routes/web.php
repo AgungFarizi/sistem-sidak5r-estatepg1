@@ -13,7 +13,8 @@ use App\Http\Controllers\TemuanController;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'));
+Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('portal'))->name('portal');
+Route::get('/portal-sistem', fn () => view('portal'))->name('portal.system');
 
 // Halaman PIC (tanpa login, memakai link unik)
 Route::get('/t/{token}', [PublicTindakLanjutController::class, 'show'])->name('pic.show');
@@ -39,6 +40,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/temuan', [TemuanController::class, 'index'])->name('temuan.index');
     Route::get('/temuan/export', [TemuanController::class, 'export'])->name('temuan.export');
+    Route::get('/temuan/laporan-foto', [TemuanController::class, 'laporanFoto'])
+        ->middleware(RoleMiddleware::class . ':admin,mandor,kabag')
+        ->name('temuan.laporan-foto');
     Route::middleware(RoleMiddleware::class . ':mandor')->group(function () {
         Route::get('/temuan/buat', [TemuanController::class, 'create'])->name('temuan.create');
         Route::post('/temuan', [TemuanController::class, 'store'])->name('temuan.store');
