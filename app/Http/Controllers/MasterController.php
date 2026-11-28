@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 /** CRUD data master berbasis konfigurasi: area, PIC, pengguna, hari libur */
 class MasterController extends Controller
@@ -19,8 +20,8 @@ class MasterController extends Controller
         return [
             'areas' => [
                 'title' => 'Master Area', 'model' => Area::class, 'with' => ['kabag', 'pics', 'lokasi'], 'order' => 'nama',
-                'hint'  => 'Satu area dapat memiliki beberapa PIC. Satu Kabag dapat membawahi beberapa area. Area baru otomatis mendapat lokasi Kijung, Lakop, dan Divisi 2 (ubah di Master Lokasi).',
-                'cols'  => ['nama' => 'Area', 'lokasi_list' => 'Lokasi', 'kabag.name' => 'Kabag', 'pics_list' => 'PIC'],
+                'hint' => 'Satu area dapat memiliki beberapa PIC. Satu Kabag dapat membawahi beberapa area. Area baru otomatis mendapat lokasi Kijung, Lakop, dan Divisi 2 (ubah di Master Lokasi).',
+                'cols' => ['nama' => 'Area', 'lokasi_list' => 'Lokasi', 'kabag.name' => 'Kabag', 'pics_list' => 'PIC'],
                 'fields' => [
                     ['name' => 'nama', 'label' => 'Nama area', 'type' => 'text', 'rules' => 'required|string|max:100|unique:areas,nama'],
                     ['name' => 'kabag_id', 'label' => 'Kabag penanggung jawab', 'type' => 'select', 'rules' => 'required|exists:users,id',
@@ -31,8 +32,8 @@ class MasterController extends Controller
             ],
             'pics' => [
                 'title' => 'Master PIC', 'model' => Pic::class, 'with' => ['areas'], 'order' => 'nama',
-                'hint'  => 'PIC menerima WhatsApp dan mengunggah foto lewat link, tanpa login.',
-                'cols'  => ['nama' => 'Nama', 'no_wa' => 'No. WA', 'areas_list' => 'Area', 'aktif' => 'Aktif'],
+                'hint' => 'PIC menerima WhatsApp dan mengunggah foto lewat link, tanpa login.',
+                'cols' => ['nama' => 'Nama', 'no_wa' => 'No. WA', 'areas_list' => 'Area', 'aktif' => 'Aktif'],
                 'fields' => [
                     ['name' => 'nama', 'label' => 'Nama PIC', 'type' => 'text', 'rules' => 'required|string|max:100'],
                     ['name' => 'no_wa', 'label' => 'Nomor WhatsApp (contoh 0812xxxx)', 'type' => 'text', 'rules' => 'required|string|max:20'],
@@ -43,8 +44,8 @@ class MasterController extends Controller
             ],
             'users' => [
                 'title' => 'Pengguna', 'model' => User::class, 'with' => ['area'], 'order' => 'name',
-                'hint'  => 'Mandor wajib dipasangkan dengan satu area dan hanya dapat membuat serta melihat temuan di areanya. Nomor WA Kabag dipakai untuk eskalasi, nomor WA K3 untuk tembusan temuan berat, nomor WA mandor untuk info foto perbaikan.',
-                'cols'  => ['name' => 'Nama', 'username' => 'Username', 'role_label' => 'Peran', 'area.nama' => 'Area', 'no_wa' => 'No. WA', 'is_active' => 'Aktif'],
+                'hint' => 'Mandor wajib dipasangkan dengan satu area dan hanya dapat membuat serta melihat temuan di areanya. Nomor WA Kabag dipakai untuk eskalasi, nomor WA K3 untuk tembusan temuan berat, nomor WA mandor untuk info foto perbaikan.',
+                'cols' => ['name' => 'Nama', 'username' => 'Username', 'role_label' => 'Peran', 'area.nama' => 'Area', 'no_wa' => 'No. WA', 'is_active' => 'Aktif'],
                 'fields' => [
                     ['name' => 'name', 'label' => 'Nama lengkap', 'type' => 'text', 'rules' => 'required|string|max:100'],
                     ['name' => 'username', 'label' => 'Username', 'type' => 'text', 'rules' => 'required|alpha_dash|max:50|unique:users,username'],
@@ -58,8 +59,8 @@ class MasterController extends Controller
             ],
             'lokasi' => [
                 'title' => 'Master Lokasi', 'model' => Lokasi::class, 'with' => ['area'], 'order' => 'area_id',
-                'hint'  => 'Lokasi di dalam tiap area (bagian), misalnya Kijung, Lakop, dan Divisi 2. Mandor memberi nilai 5R dan mencatat temuan per lokasi.',
-                'cols'  => ['area.nama' => 'Area', 'nama' => 'Lokasi'],
+                'hint' => 'Lokasi di dalam tiap area (bagian), misalnya Kijung, Lakop, dan Divisi 2. Mandor memberi nilai 5R dan mencatat temuan per lokasi.',
+                'cols' => ['area.nama' => 'Area', 'nama' => 'Lokasi'],
                 'fields' => [
                     ['name' => 'area_id', 'label' => 'Area', 'type' => 'select', 'rules' => 'required|exists:areas,id',
                         'options' => Area::orderBy('nama')->pluck('nama', 'id')->all()],
@@ -68,8 +69,8 @@ class MasterController extends Controller
             ],
             'libur' => [
                 'title' => 'Hari Libur', 'model' => HariLibur::class, 'with' => [], 'order' => 'tanggal',
-                'hint'  => 'Hari libur tidak dihitung dalam deadline, reminder, dan eskalasi.',
-                'cols'  => ['tanggal' => 'Tanggal', 'keterangan' => 'Keterangan'],
+                'hint' => 'Hari libur tidak dihitung dalam deadline, reminder, dan eskalasi.',
+                'cols' => ['tanggal' => 'Tanggal', 'keterangan' => 'Keterangan'],
                 'fields' => [
                     ['name' => 'tanggal', 'label' => 'Tanggal', 'type' => 'date', 'rules' => 'required|date|unique:hari_libur,tanggal'],
                     ['name' => 'keterangan', 'label' => 'Keterangan', 'type' => 'text', 'rules' => 'required|string|max:100'],
@@ -83,14 +84,16 @@ class MasterController extends Controller
         return $this->defs()[$entity] ?? abort(404);
     }
 
-    public function index(Request $r, string $entity)
+    public function index(Request $r, string $entity): View
     {
         $def = $this->def($entity);
         $model = $def['model'];
         $rows = $model::with($def['with'])->orderBy($def['order'], $entity === 'libur' ? 'desc' : 'asc')->get();
         $edit = $r->filled('edit') ? $model::find($r->edit) : null;
+        $hapus = $r->filled('delete') ? $model::find($r->input('delete')) : null;
+        $tambah = $r->boolean('create');
 
-        return view('admin.master', compact('entity', 'def', 'rows', 'edit'));
+        return view('admin.master', compact('entity', 'def', 'rows', 'edit', 'hapus', 'tambah'));
     }
 
     protected function rules(array $def, ?int $id = null): array
@@ -99,11 +102,11 @@ class MasterController extends Controller
         foreach ($def['fields'] as $f) {
             $rule = $f['rules'];
             if ($id) {
-                $rule = preg_replace('/unique:(\w+),(\w+)/', 'unique:$1,$2,' . $id, $rule);
+                $rule = preg_replace('/unique:(\w+),(\w+)/', 'unique:$1,$2,'.$id, $rule);
             }
             $rules[$f['name']] = $rule;
             if ($f['type'] === 'multi') {
-                $rules[$f['name'] . '.*'] = 'integer';
+                $rules[$f['name'].'.*'] = 'integer';
             }
         }
 
@@ -120,7 +123,7 @@ class MasterController extends Controller
         }
         $r->validate($rules, [
             'area_id.required_if' => 'Area wajib dipilih untuk akun mandor.',
-            'nama.unique'         => 'Lokasi dengan nama itu sudah ada di area ini.',
+            'nama.unique' => 'Lokasi dengan nama itu sudah ada di area ini.',
         ]);
         foreach ($def['fields'] as $f) {
             $n = $f['name'];
@@ -141,7 +144,7 @@ class MasterController extends Controller
         }
         if ($model instanceof User) {
             if ($baru) {
-                $model->email = $r->input('username') . '@sidak.local';
+                $model->email = $r->input('username').'@sidak.local';
             }
             if ($model->role !== 'mandor') {
                 $model->area_id = null; // area hanya berlaku untuk mandor

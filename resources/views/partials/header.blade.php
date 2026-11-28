@@ -35,24 +35,7 @@
         </a>
 
         <div class="flex shrink-0 items-center gap-2 sm:gap-3">
-            @if($u)
-                <form method="POST" action="{{ route('logout') }}" class="inline-flex">
-                    @csrf
-                    <input type="hidden" name="tujuan" value="portal_utama">
-                    <button type="submit" class="btn-pill" title="Portal Utama">
-                        <x-icon name="globe" class="h-[18px] w-[18px] text-muted"/>
-                        <span class="hidden sm:inline">Portal Utama</span>
-                    </button>
-                </form>
-                <form method="POST" action="{{ route('logout') }}" class="inline-flex">
-                    @csrf
-                    <input type="hidden" name="tujuan" value="portal_sistem">
-                    <button type="submit" class="btn-pill" title="Portal Sistem">
-                        <x-icon name="home" class="h-[18px] w-[18px] text-muted"/>
-                        <span class="hidden sm:inline">Portal Sistem</span>
-                    </button>
-                </form>
-            @else
+            @unless($u)
                 <a href="{{ config('sidak.portal_url') }}" class="btn-pill" title="Portal Utama">
                     <x-icon name="globe" class="h-[18px] w-[18px] text-muted"/>
                     <span class="hidden sm:inline">Portal Utama</span>
@@ -61,7 +44,7 @@
                     <x-icon name="home" class="h-[18px] w-[18px] text-muted"/>
                     <span class="hidden sm:inline">Portal Sistem</span>
                 </a>
-            @endif
+            @endunless
 
             @if($u)
             <details class="relative" data-menu>

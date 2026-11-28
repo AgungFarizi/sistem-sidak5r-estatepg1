@@ -9,14 +9,14 @@
     if (! empty($filter['tahun'])) {
         $bagianPeriode[] = $filter['tahun'];
     }
-    $labelPeriode = $bagianPeriode === [] ? 'Semua periode' : implode(' · ', $bagianPeriode);
+    $labelPeriode = $bagianPeriode === [] ? 'Semua periode' : implode(' - ', $bagianPeriode);
 @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Laporan Hasil Sidak | Sidak Internal 5R</title>
+    <title>Laporan Hasil Sidak ({{ now()->format('d-m-Y') }})</title>
     <meta name="theme-color" content="#18833d">
     @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -33,20 +33,21 @@
             .report-main { width: 100% !important; max-width: none !important; padding: 0 !important; }
             .report-table-wrap { overflow: visible !important; border: 0 !important; }
             .report-table { width: 100% !important; min-width: 0 !important; table-layout: fixed; border-collapse: collapse !important; }
-            .report-table th, .report-table td { border: 1px solid #cbd5e1 !important; padding: 5px !important; font-size: 8pt !important; vertical-align: top; }
+            .report-table th, .report-table td { border: 1px solid #cbd5e1 !important; padding: 5px !important; font-size: 9pt !important; vertical-align: top; }
             .report-table th { background: #eaf3ec !important; color: #17231b !important; print-color-adjust: exact; }
             .report-table th:nth-child(1) { width: 4% !important; }
             .report-table th:nth-child(2) { width: 12% !important; }
             .report-table th:nth-child(3) { width: 15% !important; }
-            .report-table th:nth-child(4) { width: 29% !important; }
-            .report-table th:nth-child(5) { width: 30% !important; }
-            .report-table th:nth-child(6) { width: 10% !important; }
+            .report-table th:nth-child(4) { width: 28% !important; }
+            .report-table th:nth-child(5) { width: 29% !important; }
+            .report-table th:nth-child(6) { width: 12% !important; }
+            .report-table td:last-child .badge { display: inline-flex; max-width: 100%; white-space: normal !important; overflow-wrap: anywhere; font-size: 9pt !important; line-height: 1.25; }
             .report-photo-grid { display: block; }
             .report-photo-grid figure { margin-bottom: 3mm; break-inside: avoid; page-break-inside: avoid; }
             .report-photo { height: 48mm; max-height: none; aspect-ratio: auto; object-fit: contain; background: #f8fafc; }
             .report-photo-missing { height: 48mm; aspect-ratio: auto; }
             .report-row { break-inside: auto; page-break-inside: auto; }
-            .report-note { font-size: 7.5pt !important; }
+            .report-note { font-size: 8pt !important; }
         }
     </style>
 </head>
@@ -196,6 +197,6 @@
         </div>
     </main>
 
-    <footer class="border-t border-line bg-white py-4 text-center text-xs text-muted">Sidak Internal 5R · Estate PG1</footer>
+    <footer class="border-t border-line bg-white py-4 text-center text-xs text-muted">© 2026 Manajemen & K3 · Sidak Internal 5R - Estate PG1 v1.1</footer>
 </body>
 </html>

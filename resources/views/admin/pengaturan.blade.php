@@ -39,6 +39,40 @@
         </div>
     </section>
 
+    <section class="card p-5 sm:p-6" aria-labelledby="judul-template-pesan">
+        <h2 id="judul-template-pesan" class="text-lg font-bold">Template Pesan WhatsApp</h2>
+        <p class="mt-1 text-sm text-muted">Ubah narasi pesan untuk PIC dan Kabag. Pesan baru akan memakai perubahan setelah disimpan; pesan yang sudah masuk antrean tidak berubah. Untuk temuan risiko berat, salinan eskalasi Kabag juga dikirim ke Admin/K3.</p>
+
+        <div class="mt-5 space-y-6">
+            @foreach(['PIC', 'Kabag'] as $recipient)
+                <div>
+                    <h3 class="font-semibold">Pesan untuk {{ $recipient }}</h3>
+                    <div class="mt-3 grid gap-4 lg:grid-cols-2">
+                        @foreach($messageTemplates as $key => $template)
+                            @if($template['recipient'] === $recipient)
+                                <section class="rounded-xl border border-line p-4">
+                                    <label for="template-{{ $key }}" class="label">{{ $template['label'] }}</label>
+                                    <p class="mb-3 text-xs text-muted">{{ $template['trigger'] }}</p>
+                                    <textarea id="template-{{ $key }}" name="templates[{{ $key }}]" rows="9" maxlength="5000" class="input font-mono text-xs leading-relaxed" required>{{ old('templates.'.$key, $template['content']) }}</textarea>
+                                    @error('templates.'.$key)
+                                        <p class="mt-1 text-xs text-red-700">{{ $message }}</p>
+                                    @enderror
+                                    <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                                        <span>Variabel yang dapat digunakan:</span>
+                                        @foreach($template['placeholders'] as $placeholder)
+                                            <code class="rounded bg-pill px-1.5 py-0.5 text-ink">{{ $placeholder }}</code>
+                                        @endforeach
+                                    </div>
+                                    <p class="mt-1 text-xs text-muted">Tautan pada pesan wajib dipertahankan agar penerima dapat membuka tindak lanjut.</p>
+                                </section>
+                            @endif
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
     <button class="btn-primary">Simpan pengaturan</button>
 </form>
 @endsection

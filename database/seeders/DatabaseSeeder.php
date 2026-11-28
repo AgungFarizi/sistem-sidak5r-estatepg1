@@ -55,9 +55,9 @@ class DatabaseSeeder extends Seeder
         $areas['Workshop']->pics()->syncWithoutDetaching([$pic3->id]);
         $areas['Dipping']->pics()->syncWithoutDetaching([$pic4->id]);
 
-        // Pengaturan awal (satuan jam kerja)
-        foreach (['deadline_ringan' => 24, 'deadline_sedang' => 8, 'deadline_berat' => 4, 'retensi_foto_jam' => 72,
-                  'skor_ringan' => 1, 'skor_sedang' => 3, 'skor_berat' => 5, 'skor_telat' => 2] as $k => $v) {
+        // Pengaturan awal (deadline memakai jam kalender / 24 jam per hari)
+        foreach (['deadline_ringan' => 72, 'deadline_sedang' => 48, 'deadline_berat' => 24, 'retensi_foto_jam' => 72,
+            'skor_ringan' => 1, 'skor_sedang' => 3, 'skor_berat' => 5, 'skor_telat' => 2] as $k => $v) {
             if (Setting::find($k) === null) {
                 Setting::put($k, $v);
             }

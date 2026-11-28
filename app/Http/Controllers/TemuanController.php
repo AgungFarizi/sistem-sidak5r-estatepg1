@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Area;
 use App\Models\Kategori;
+use App\Models\Lokasi;
 use App\Models\Pic;
 use App\Models\Setting;
 use App\Models\Temuan;
 use App\Services\Notifier;
-use App\Services\WorkTime;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,17 +30,17 @@ class TemuanController extends Controller
             ->when($r->filled('sampai'), fn ($q) => $q->whereDate('tanggal_temuan', '<=', $r->sampai))
             ->when($r->boolean('overdue'), fn ($q) => $q->where('status', '!=', 'closed')->where('deadline_terbaru', '<', now()))
             ->when($r->filled('q'), fn ($q) => $q->where(fn ($w) => $w
-                ->where('no_tiket', 'like', '%' . $r->q . '%')
-                ->orWhere('deskripsi', 'like', '%' . $r->q . '%')))
+                ->where('no_tiket', 'like', '%'.$r->q.'%')
+                ->orWhere('deskripsi', 'like', '%'.$r->q.'%')))
             ->latest('tanggal_temuan');
     }
 
     public function index(Request $r)
     {
         return view('temuan.index', [
-            'items'     => $this->filtered($r)->paginate(12)->withQueryString(),
-            'areas'     => $this->areaUntuk($r->user(), false),
-            'lokasiList' => \App\Models\Lokasi::whereIn('area_id', $this->areaUntuk($r->user(), false)->pluck('id'))->orderBy('area_id')->orderBy('id')->get(),
+            'items' => $this->filtered($r)->paginate(12)->withQueryString(),
+            'areas' => $this->areaUntuk($r->user(), false),
+            'lokasiList' => Lokasi::whereIn('area_id', $this->areaUntuk($r->user(), false)->pluck('id'))->orderBy('area_id')->orderBy('id')->get(),
             'kategoris' => Kategori::orderBy('id')->get(),
         ]);
     }
@@ -72,15 +72,15 @@ class TemuanController extends Controller
                 ]);
             }
             fclose($f);
-        }, 'laporan-temuan-5r-' . now()->format('Ymd-His') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'laporan-temuan-5r-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function laporanFoto(Request $r): View
     {
         $filter = $r->validate([
             'tanggal' => ['nullable', 'date_format:Y-m-d'],
-            'bulan'   => ['nullable', 'integer', 'between:1,12'],
-            'tahun'   => ['nullable', 'integer', 'between:2000,2100'],
+            'bulan' => ['nullable', 'integer', 'between:1,12'],
+            'tahun' => ['nullable', 'integer', 'between:2000,2100'],
         ]);
 
         $query = Temuan::with([
@@ -117,17 +117,17 @@ class TemuanController extends Controller
         abort_unless($u->area_id, 403, 'Akun mandor Anda belum memiliki area. Hubungi Admin.');
 
         return view('temuan.create', [
-            'areas'     => $this->areaUntuk($u, true),
+            'areas' => $this->areaUntuk($u, true),
             'kategoris' => Kategori::orderBy('id')->get(),
         ]);
     }
 
-    /** Menit kerja untuk deadline sesuai tingkat keparahan (pengaturan dalam jam kerja) */
+    /** Durasi deadline kalender dalam menit sesuai tingkat keparahan. */
     public static function menitDeadline(string $severity): int
     {
-        $default = ['ringan' => 24, 'sedang' => 8, 'berat' => 4][$severity] ?? 8;
+        $default = ['ringan' => 72, 'sedang' => 48, 'berat' => 24][$severity] ?? 48;
 
-        return (int) round(((float) Setting::get('deadline_' . $severity, $default)) * 60);
+        return (int) round((float) Setting::get('deadline_'.$severity, $default) * 60);
     }
 
     public function store(Request $r)
@@ -142,45 +142,45 @@ class TemuanController extends Controller
         }
 
         $d = $r->validate([
-            'area_id'     => 'required|exists:areas,id',
-            'lokasi_id'   => ['required', Rule::exists('lokasi', 'id')->where('area_id', $r->input('area_id'))],
+            'area_id' => 'required|exists:areas,id',
+            'lokasi_id' => ['required', Rule::exists('lokasi', 'id')->where('area_id', $r->input('area_id'))],
             'kategori_id' => 'required|exists:kategori_5r,id',
-            'severity'    => 'required|in:ringan,sedang,berat',
-            'deskripsi'   => 'required|string|max:2000',
-            'fotos'       => 'required|array|min:1|max:5',
-            'fotos.*'     => 'image|max:10240',
+            'severity' => 'required|in:ringan,sedang,berat',
+            'deskripsi' => 'required|string|max:2000',
+            'fotos' => 'required|array|min:1|max:5',
+            'fotos.*' => 'image|max:10240',
         ], [
             'lokasi_id.required' => 'Lokasi wajib dipilih.',
-            'lokasi_id.exists'   => 'Lokasi tidak sesuai dengan area Anda.',
+            'lokasi_id.exists' => 'Lokasi tidak sesuai dengan area Anda.',
             'fotos.required' => 'Foto temuan wajib diisi (minimal 1).',
-            'fotos.*.image'  => 'Berkas harus berupa gambar.',
+            'fotos.*.image' => 'Berkas harus berupa gambar.',
         ]);
 
         $area = Area::with('pics')->findOrFail($d['area_id']);
         $now = now();
-        $deadline = WorkTime::addMinutes($now, self::menitDeadline($d['severity']));
+        $deadline = $now->copy()->addMinutes(self::menitDeadline($d['severity']));
 
         $t = DB::transaction(function () use ($d, $u, $area, $now, $deadline, $r) {
             $t = Temuan::create([
-                'no_tiket'         => Temuan::buatNomorTiket(),
-                'token'            => Str::random(40),
-                'mandor_id'        => $u->id,
-                'area_id'          => $area->id,
-                'lokasi_id'        => $d['lokasi_id'],
-                'kategori_id'      => $d['kategori_id'],
-                'deskripsi'        => $d['deskripsi'],
-                'severity'         => $d['severity'],
-                'status'           => 'open',
-                'tanggal_temuan'   => $now,
-                'mulai_hitung_at'  => $now,
-                'deadline_awal'    => $deadline,
+                'no_tiket' => Temuan::buatNomorTiket(),
+                'token' => Str::random(40),
+                'mandor_id' => $u->id,
+                'area_id' => $area->id,
+                'lokasi_id' => $d['lokasi_id'],
+                'kategori_id' => $d['kategori_id'],
+                'deskripsi' => $d['deskripsi'],
+                'severity' => $d['severity'],
+                'status' => 'open',
+                'tanggal_temuan' => $now,
+                'mulai_hitung_at' => $now,
+                'deadline_awal' => $deadline,
                 'deadline_terbaru' => $deadline,
             ]);
             $t->pics()->sync($area->pics->where('aktif', true)->pluck('id')->all());
             foreach ($r->file('fotos') as $f) {
                 $t->foto()->create(['jenis' => 'sebelum', 'path' => $f->store("temuan/{$t->id}", 'public'), 'uploader' => $u->name]);
             }
-            $t->log('dibuat', 'Temuan dibuat oleh ' . $u->name, $u->id);
+            $t->log('dibuat', 'Temuan dibuat oleh '.$u->name, $u->id);
 
             return $t;
         });
@@ -192,7 +192,7 @@ class TemuanController extends Controller
 
         Notifier::temuanBaru($t);
         $t->update(['status' => 'dikirim_ke_pic']);
-        $t->log('dikirim ke PIC', 'WhatsApp dikirim ke ' . $t->pics->pluck('nama')->join(', '));
+        $t->log('dikirim ke PIC', 'WhatsApp dikirim ke '.$t->pics->pluck('nama')->join(', '));
 
         return redirect()->route('temuan.show', $t)->with('ok', "Temuan {$t->no_tiket} tersimpan dan WhatsApp dikirim ke PIC.");
     }
@@ -206,9 +206,9 @@ class TemuanController extends Controller
             'tindakLanjut.pic', 'tindakLanjut.user', 'perpanjangan.pengaju', 'logs.user']);
 
         return view('temuan.show', [
-            'temuan'  => $temuan,
+            'temuan' => $temuan,
             'semuaPic' => Pic::where('aktif', true)->orderBy('nama')->get(),
-            'notif'   => ($u->role === 'admin' || $temuan->mandor_id === $u->id) ? $temuan->notifikasi()->limit(15)->get() : collect(),
+            'notif' => ($u->role === 'admin' || $temuan->mandor_id === $u->id) ? $temuan->notifikasi()->limit(15)->get() : collect(),
         ]);
     }
 
@@ -220,7 +220,7 @@ class TemuanController extends Controller
         abort_unless($temuan->status === 'menunggu_verifikasi', 422, 'Temuan tidak sedang menunggu verifikasi.');
 
         $d = $r->validate([
-            'hasil'   => 'required|in:setuju,tolak',
+            'hasil' => 'required|in:setuju,tolak',
             'catatan' => 'required_if:hasil,tolak|nullable|string|max:1000',
         ], ['catatan.required_if' => 'Catatan wajib diisi saat menolak.']);
 
@@ -231,13 +231,13 @@ class TemuanController extends Controller
             $retensi = (int) Setting::get('retensi_foto_jam', config('sidak.retensi_foto_jam'));
             $temuan->update(['status' => 'closed', 'ditutup_oleh' => $u->id, 'ditutup_at' => now()]);
             $temuan->foto()->update(['hapus_pada' => now()->addHours($retensi)]);
-            $temuan->log('closed', 'Diverifikasi dan ditutup oleh ' . $u->name, $u->id);
+            $temuan->log('closed', 'Diverifikasi dan ditutup oleh '.$u->name, $u->id);
 
             return back()->with('ok', 'Temuan ditutup (Closed).');
         }
 
         $now = now();
-        $deadline = WorkTime::addMinutes($now, self::menitDeadline($temuan->severity));
+        $deadline = $now->copy()->addMinutes(self::menitDeadline($temuan->severity));
         $temuan->update([
             'status' => 'revisi', 'mulai_hitung_at' => $now, 'deadline_terbaru' => $deadline,
             'reminder1_at' => null, 'reminder2_at' => null, 'eskalasi_at' => null,

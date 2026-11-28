@@ -4,24 +4,175 @@ namespace App\Services;
 
 use App\Jobs\SendWhatsAppJob;
 use App\Models\NotifikasiLog;
+use App\Models\Setting;
 use App\Models\Temuan;
 use App\Models\User;
 
 /** Menyusun pesan WhatsApp dan memasukkannya ke antrian kirim. */
 class Notifier
 {
-    protected static function ringkas(Temuan $t): array
+    protected const TEMPLATE_DEFINITIONS = [
+        'pic_awal' => [
+            'recipient' => 'PIC',
+            'label' => 'Temuan baru',
+            'trigger' => 'Dikirim saat mandor membuat temuan.',
+            'required_placeholders' => ['tautan_pic'],
+            'content' => <<<'MESSAGE'
+*{judul}*
+
+*Rincian temuan*
+No. tiket: {no_tiket}
+Area/lokasi: {area_lokasi}
+Kategori: {kategori}
+Tingkat risiko: {tingkat_risiko}
+Pelapor: {pelapor}
+Batas perbaikan: {deadline}
+
+*Uraian temuan*
+{deskripsi}
+
+Mohon lakukan perbaikan dan kirim foto bukti setelah selesai melalui tautan berikut:
+{tautan_pic}
+
+Terima kasih atas perhatian dan kerja samanya.
+MESSAGE,
+        ],
+        'pic_reminder' => [
+            'recipient' => 'PIC',
+            'label' => 'Pengingat 1 dan 2',
+            'trigger' => 'Pengingat pertama dikirim saat separuh waktu terpakai; pengingat kedua dua jam sebelum deadline.',
+            'required_placeholders' => ['no_tiket', 'tautan_pic'],
+            'content' => <<<'MESSAGE'
+[Pengingat {nomor_pengingat}] Tiket {no_tiket} ({area_lokasi}) belum ada foto perbaikan.
+Sisa waktu: {sisa_waktu}.
+Kirim foto lewat link: {tautan_pic}
+MESSAGE,
+        ],
+        'pic_eskalasi' => [
+            'recipient' => 'PIC',
+            'label' => 'Eskalasi ke Kabag',
+            'trigger' => 'Dikirim saat deadline terlewati tanpa foto perbaikan.',
+            'required_placeholders' => ['no_tiket', 'tautan_pic'],
+            'content' => <<<'MESSAGE'
+[Eskalasi] Tiket {no_tiket} ({area_lokasi}) sudah diteruskan ke Kabag karena melewati deadline. Segera kirim foto perbaikan: {tautan_pic}
+MESSAGE,
+        ],
+        'pic_revisi' => [
+            'recipient' => 'PIC',
+            'label' => 'Perbaikan perlu direvisi',
+            'trigger' => 'Dikirim saat mandor mengembalikan foto perbaikan untuk diperbaiki.',
+            'required_placeholders' => ['no_tiket', 'tautan_pic'],
+            'content' => <<<'MESSAGE'
+[Revisi] Perbaikan tiket {no_tiket} ({area_lokasi}) belum sesuai.
+Catatan {pelapor}: {catatan_revisi}
+Deadline baru: {deadline}
+Kirim ulang foto: {tautan_pic}
+MESSAGE,
+        ],
+        'pic_perintah_kabag' => [
+            'recipient' => 'PIC',
+            'label' => 'Perintah dari Kabag',
+            'trigger' => 'Dikirim saat Kabag meminta PIC segera menyelesaikan temuan.',
+            'required_placeholders' => ['no_tiket', 'tautan_pic'],
+            'content' => <<<'MESSAGE'
+[Sidak 5R - atas arahan Kabag {nama_kabag}] Mohon segera selesaikan tiket {no_tiket} ({area_lokasi}).
+Kirim foto lewat link: {tautan_pic}
+MESSAGE,
+        ],
+        'pic_perpanjangan' => [
+            'recipient' => 'PIC',
+            'label' => 'Deadline diperpanjang',
+            'trigger' => 'Dikirim setelah pengajuan perpanjangan deadline disetujui.',
+            'required_placeholders' => ['no_tiket', 'deadline', 'tautan_pic'],
+            'content' => <<<'MESSAGE'
+[Info] Deadline tiket {no_tiket} ({area_lokasi}) diperpanjang sampai {deadline}.
+Link: {tautan_pic}
+MESSAGE,
+        ],
+        'kabag_eskalasi' => [
+            'recipient' => 'Kabag',
+            'label' => 'Eskalasi tanpa foto perbaikan',
+            'trigger' => 'Dikirim saat deadline terlewati dan foto perbaikan belum diterima.',
+            'required_placeholders' => ['no_tiket', 'tautan_detail'],
+            'content' => <<<'MESSAGE'
+[Eskalasi] Temuan melewati deadline
+Tiket: {no_tiket}
+Area: {area}
+Lokasi: {lokasi}
+Kategori: {kategori}
+Tingkat: {tingkat_risiko}
+Pelapor: {pelapor}
+Temuan: {deskripsi}
+Deadline: {deadline}
+PIC: {daftar_pic}
+
+Lihat detail dan pilih tindakan:
+{tautan_detail}
+MESSAGE,
+        ],
+        'kabag_eskalasi_foto' => [
+            'recipient' => 'Kabag',
+            'label' => 'Foto perbaikan masuk terlambat',
+            'trigger' => 'Dikirim bila foto perbaikan diterima setelah deadline.',
+            'required_placeholders' => ['no_tiket', 'tautan_detail'],
+            'content' => <<<'MESSAGE'
+[Laporan keterlambatan] Foto perbaikan diterima setelah deadline
+Tiket: {no_tiket}
+Area: {area}
+Lokasi: {lokasi}
+Kategori: {kategori}
+Tingkat: {tingkat_risiko}
+Pelapor: {pelapor}
+Temuan: {deskripsi}
+Deadline: {deadline}
+PIC: {daftar_pic}
+
+Foto perbaikan sudah diterima dan menunggu verifikasi mandor.
+{tautan_detail}
+MESSAGE,
+        ],
+    ];
+
+    /**
+     * @return array<string, array{
+     *     recipient: string,
+     *     label: string,
+     *     trigger: string,
+     *     required_placeholders: list<string>,
+     *     content: string,
+     *     placeholders: list<string>
+     * }>
+     */
+    public static function editableTemplates(): array
     {
-        return [
-            "Tiket: {$t->no_tiket}",
-            "Area: {$t->area->nama}",
-            'Lokasi: '.($t->lokasi?->nama ?? '-'),
-            "Kategori: {$t->kategori->nama}",
-            "Tingkat: {$t->severityLabel()}",
-            "Pelapor: {$t->mandor->name}",
-            "Temuan: {$t->deskripsi}",
-            'Deadline: '.$t->deadline_terbaru->format('d/m/Y H:i'),
-        ];
+        $templates = [];
+
+        foreach (self::TEMPLATE_DEFINITIONS as $key => $template) {
+            preg_match_all('/\{([a-z_]+)\}/', $template['content'], $matches);
+            $template['placeholders'] = array_map(
+                static fn (string $placeholder): string => '{'.$placeholder.'}',
+                array_values(array_unique($matches[1]))
+            );
+            $template['content'] = Setting::get('wa_template_'.$key, $template['content']);
+            $templates[$key] = $template;
+        }
+
+        return $templates;
+    }
+
+    /**
+     * @param  array<string, scalar|null>  $values
+     */
+    protected static function renderTemplate(string $key, array $values): string
+    {
+        $template = Setting::get('wa_template_'.$key, self::TEMPLATE_DEFINITIONS[$key]['content']);
+        $replacements = [];
+
+        foreach ($values as $placeholder => $value) {
+            $replacements['{'.$placeholder.'}'] = (string) $value;
+        }
+
+        return strtr($template, $replacements);
     }
 
     protected static function media(Temuan $t, bool $fotoSesudah = false): ?string
@@ -66,24 +217,16 @@ class Notifier
     public static function temuanBaru(Temuan $t, string $judul = 'SIDAK 5R - Keselamatan dan Kesehatan Kerja'): int
     {
         $t->loadMissing('area', 'lokasi', 'kategori', 'mandor', 'pics');
-        $isi = implode("\n", [
-            "*{$judul}*",
-            '',
-            '*Rincian temuan*',
-            "No. tiket: {$t->no_tiket}",
-            "Area/lokasi: {$t->areaLabel()}",
-            "Kategori: {$t->kategori->nama}",
-            "Tingkat risiko: {$t->severityLabel()}",
-            "Pelapor: {$t->mandor->name}",
-            'Batas perbaikan: '.$t->deadline_terbaru->format('d/m/Y H:i'),
-            '',
-            '*Uraian temuan*',
-            $t->deskripsi,
-            '',
-            'Mohon lakukan perbaikan dan kirim foto bukti setelah selesai melalui tautan berikut:',
-            $t->picUrl(),
-            '',
-            'Terima kasih atas perhatian dan kerja samanya.',
+        $isi = self::renderTemplate('pic_awal', [
+            'judul' => $judul,
+            'no_tiket' => $t->no_tiket,
+            'area_lokasi' => $t->areaLabel(),
+            'kategori' => $t->kategori->nama,
+            'tingkat_risiko' => $t->severityLabel(),
+            'pelapor' => $t->mandor->name,
+            'deadline' => $t->deadline_terbaru->format('d/m/Y H:i'),
+            'deskripsi' => $t->deskripsi,
+            'tautan_pic' => $t->picUrl(),
         ]);
         foreach ($t->pics as $pic) {
             self::kirim($t, $pic->no_wa, 'awal', $isi, self::media($t), $t->mandor);
@@ -95,9 +238,14 @@ class Notifier
     public static function reminder(Temuan $t, int $no, int $sisaMenit): void
     {
         $t->loadMissing('area', 'lokasi', 'kategori', 'mandor', 'pics');
-        $sisa = intdiv($sisaMenit, 60).' jam '.($sisaMenit % 60).' menit kerja';
-        $isi = "[Pengingat {$no}] Tiket {$t->no_tiket} ({$t->areaLabel()}) belum ada foto perbaikan.\n"
-             ."Sisa waktu: {$sisa}.\nKirim foto lewat link: {$t->picUrl()}";
+        $sisa = intdiv($sisaMenit, 60).' jam '.($sisaMenit % 60).' menit';
+        $isi = self::renderTemplate('pic_reminder', [
+            'nomor_pengingat' => (string) $no,
+            'no_tiket' => $t->no_tiket,
+            'area_lokasi' => $t->areaLabel(),
+            'sisa_waktu' => $sisa,
+            'tautan_pic' => $t->picUrl(),
+        ]);
         foreach ($t->pics as $pic) {
             self::kirim($t, $pic->no_wa, "reminder{$no}", $isi, null, $t->mandor);
         }
@@ -107,25 +255,31 @@ class Notifier
     {
         $t->loadMissing('area.kabag', 'lokasi', 'kategori', 'mandor', 'pics');
         $pics = $t->pics->pluck('nama')->join(', ') ?: '-';
-        $judul = $fotoSudahMasuk
-            ? '[Laporan keterlambatan] Foto perbaikan diterima setelah deadline'
-            : '[Eskalasi] Temuan melewati deadline';
-        $instruksi = $fotoSudahMasuk
-            ? 'Foto perbaikan sudah diterima dan menunggu verifikasi mandor.'
-            : 'Lihat detail dan pilih tindakan:';
-        $isi = implode("\n", array_merge([$judul], self::ringkas($t), [
-            "PIC: {$pics}",
-            '',
-            $instruksi,
-            route('temuan.show', $t),
-        ]));
+        $template = $fotoSudahMasuk ? 'kabag_eskalasi_foto' : 'kabag_eskalasi';
+        $isi = self::renderTemplate($template, [
+            'no_tiket' => $t->no_tiket,
+            'area' => $t->area->nama,
+            'lokasi' => $t->lokasi?->nama ?? '-',
+            'kategori' => $t->kategori->nama,
+            'tingkat_risiko' => $t->severityLabel(),
+            'pelapor' => $t->mandor->name,
+            'deskripsi' => $t->deskripsi,
+            'deadline' => $t->deadline_terbaru->format('d/m/Y H:i'),
+            'daftar_pic' => $pics,
+            'tautan_detail' => route('temuan.show', $t),
+        ]);
         $kabag = $t->area->kabag;
         if ($kabag) {
             self::kirim($t, $kabag->no_wa, $fotoSudahMasuk ? 'eskalasi_foto' : 'eskalasi', $isi, self::media($t, $fotoSudahMasuk), $t->mandor);
         }
         if (! $fotoSudahMasuk) {
             foreach ($t->pics as $pic) {
-                self::kirim($t, $pic->no_wa, 'eskalasi_pic', "[Eskalasi] Tiket {$t->no_tiket} ({$t->areaLabel()}) sudah diteruskan ke Kabag karena melewati deadline. Segera kirim foto perbaikan: {$t->picUrl()}", null, $t->mandor);
+                $isiPic = self::renderTemplate('pic_eskalasi', [
+                    'no_tiket' => $t->no_tiket,
+                    'area_lokasi' => $t->areaLabel(),
+                    'tautan_pic' => $t->picUrl(),
+                ]);
+                self::kirim($t, $pic->no_wa, 'eskalasi_pic', $isiPic, null, $t->mandor);
             }
         }
         // Temuan berat: K3 ikut ditembuskan
@@ -139,8 +293,14 @@ class Notifier
     public static function revisi(Temuan $t, string $catatan): void
     {
         $t->loadMissing('area', 'lokasi', 'mandor', 'pics');
-        $isi = "[Revisi] Perbaikan tiket {$t->no_tiket} ({$t->areaLabel()}) belum sesuai.\nCatatan {$t->mandor->name}: {$catatan}\n"
-             .'Deadline baru: '.$t->deadline_terbaru->format('d/m/Y H:i')."\nKirim ulang foto: {$t->picUrl()}";
+        $isi = self::renderTemplate('pic_revisi', [
+            'no_tiket' => $t->no_tiket,
+            'area_lokasi' => $t->areaLabel(),
+            'pelapor' => $t->mandor->name,
+            'catatan_revisi' => $catatan,
+            'deadline' => $t->deadline_terbaru->format('d/m/Y H:i'),
+            'tautan_pic' => $t->picUrl(),
+        ]);
         foreach ($t->pics as $pic) {
             self::kirim($t, $pic->no_wa, 'revisi', $isi, null, $t->mandor);
         }
@@ -149,7 +309,12 @@ class Notifier
     public static function perintahKabag(Temuan $t, User $kabag): void
     {
         $t->loadMissing('area', 'lokasi', 'mandor', 'pics');
-        $isi = "[Sidak 5R - atas arahan Kabag {$kabag->name}] Mohon segera selesaikan tiket {$t->no_tiket} ({$t->areaLabel()}).\nKirim foto lewat link: {$t->picUrl()}";
+        $isi = self::renderTemplate('pic_perintah_kabag', [
+            'nama_kabag' => $kabag->name,
+            'no_tiket' => $t->no_tiket,
+            'area_lokasi' => $t->areaLabel(),
+            'tautan_pic' => $t->picUrl(),
+        ]);
         foreach ($t->pics as $pic) {
             self::kirim($t, $pic->no_wa, 'perintah_kabag', $isi, null, $t->mandor);
         }
@@ -158,7 +323,12 @@ class Notifier
     public static function deadlineDiperpanjang(Temuan $t): void
     {
         $t->loadMissing('area', 'lokasi', 'mandor', 'pics');
-        $isi = "[Info] Deadline tiket {$t->no_tiket} ({$t->areaLabel()}) diperpanjang sampai ".$t->deadline_terbaru->format('d/m/Y H:i').".\nLink: {$t->picUrl()}";
+        $isi = self::renderTemplate('pic_perpanjangan', [
+            'no_tiket' => $t->no_tiket,
+            'area_lokasi' => $t->areaLabel(),
+            'deadline' => $t->deadline_terbaru->format('d/m/Y H:i'),
+            'tautan_pic' => $t->picUrl(),
+        ]);
         foreach ($t->pics as $pic) {
             self::kirim($t, $pic->no_wa, 'perpanjangan', $isi, null, $t->mandor);
         }
