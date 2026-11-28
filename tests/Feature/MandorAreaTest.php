@@ -105,10 +105,6 @@ class MandorAreaTest extends TestCase
 
         // filter area lain tidak membuka data area lain
         $this->actingAs($this->riji)->get('/temuan?area_id=' . $this->mixer->id)->assertOk()->assertDontSee($tMixer->no_tiket);
-        // ekspor CSV hanya area sendiri
-        $csv = $this->actingAs($this->riji)->get('/temuan/export')->assertOk()->streamedContent();
-        $this->assertStringContainsString($tWork->no_tiket, $csv);
-        $this->assertStringNotContainsString($tMixer->no_tiket, $csv);
         // daftar filter area hanya memuat areanya
         $this->actingAs($this->riji)->get('/temuan')->assertSee('>Workshop</option>', false)->assertDontSee('>Mixer</option>', false)->assertDontSee('>Dipping</option>', false);
 

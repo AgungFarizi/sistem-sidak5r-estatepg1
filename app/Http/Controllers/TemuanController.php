@@ -56,25 +56,6 @@ class TemuanController extends Controller
         return $q->get();
     }
 
-    public function export(Request $r)
-    {
-        $rows = $this->filtered($r)->get();
-
-        return response()->streamDownload(function () use ($rows) {
-            $f = fopen('php://output', 'w');
-            fwrite($f, "\xEF\xBB\xBF"); // BOM agar terbaca benar di Excel
-            fputcsv($f, ['No. Tiket', 'Tanggal', 'Area', 'Lokasi', 'Kategori 5R', 'Tingkat', 'Pelapor', 'Status', 'Deadline', 'Pernah Eskalasi', 'Ditutup', 'Deskripsi']);
-            foreach ($rows as $t) {
-                fputcsv($f, [
-                    $t->no_tiket, $t->tanggal_temuan->format('Y-m-d H:i'), $t->area->nama, $t->lokasi?->nama, $t->kategori->nama,
-                    $t->severityLabel(), $t->mandor->name, $t->statusLabel(), $t->deadline_terbaru->format('Y-m-d H:i'),
-                    $t->pernah_eskalasi ? 'Ya' : 'Tidak', $t->ditutup_at?->format('Y-m-d H:i'), $t->deskripsi,
-                ]);
-            }
-            fclose($f);
-        }, 'laporan-temuan-5r-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
-    }
-
     public function laporanFoto(Request $r): View
     {
         $filter = $r->validate([
@@ -99,8 +80,14 @@ class TemuanController extends Controller
             $query->whereYear('tanggal_temuan', $filter['tahun']);
         }
 
+        $cetakSemua = $r->boolean('cetak');
+        $query->latest('tanggal_temuan')->latest('id');
+        $items = $cetakSemua ? $query->get() : $query->paginate(10)->withQueryString();
+
         return view('temuan.laporan-foto', [
-            'items' => $query->latest('tanggal_temuan')->get(),
+            'items' => $items,
+            'jumlahTemuan' => $cetakSemua ? $items->count() : $items->total(),
+            'cetakSemua' => $cetakSemua,
             'filter' => $filter,
             'bulanList' => [
                 1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Area;
 use App\Models\Foto;
 use App\Models\HariLibur;
+use App\Models\JadwalKerja;
 use App\Models\Kategori;
 use App\Models\Lokasi;
 use App\Models\NotifikasiLog;
@@ -328,8 +329,8 @@ class SidakFlowTest extends TestCase
         $this->assertSame(1, $t->fotoSesudah()->count());
     }
 
-    // ------------------------------------------ DAFTAR, SKOR, EKSPOR, MASTER
-    public function test_daftar_filter_ekspor_dan_hak_lihat(): void
+    // ------------------------------------------ DAFTAR, SKOR, MASTER
+    public function test_daftar_filter_dan_hak_lihat(): void
     {
         $t = $this->buat();
         $m2 = User::create(['name' => 'M2', 'username' => 'm2', 'email' => 'm2@x.local', 'password' => 'password', 'role' => 'mandor']);
@@ -337,9 +338,6 @@ class SidakFlowTest extends TestCase
         $this->actingAs($m2)->get('/temuan')->assertOk()->assertDontSee($t->no_tiket);
         $this->actingAs($m2)->get("/temuan/{$t->id}")->assertForbidden();
         $this->actingAs($this->admin)->get('/temuan?overdue=1&area_id=1&kategori_id=3&severity=sedang&dari=2026-11-01&sampai=2026-11-30')->assertOk();
-        $csv = $this->actingAs($this->admin)->get('/temuan/export')->assertOk()->streamedContent();
-        $this->assertStringContainsString($t->no_tiket, $csv);
-        $this->assertStringContainsString('Mixer', $csv);
     }
 
     public function test_master_data_crud(): void
@@ -382,7 +380,7 @@ class SidakFlowTest extends TestCase
         $payload = ['deadline_ringan' => 30, 'deadline_sedang' => 10, 'deadline_berat' => 3, 'retensi_foto_jam' => 48,
             'jadwal' => ['1' => ['1' => ['mulai' => '08:00', 'selesai' => '17:00'], '2' => ['mulai' => '', 'selesai' => '']]]];
         $this->actingAs($this->admin)->post('/admin/pengaturan', $payload)->assertSessionHasNoErrors();
-        $this->assertSame(1, \App\Models\JadwalKerja::count());
+        $this->assertSame(1, JadwalKerja::count());
         $this->actingAs($this->admin)->get('/admin/pengaturan')->assertOk()->assertSee('08:00');
         $this->actingAs($this->admin)->post('/admin/pengaturan', array_merge($payload, ['deadline_ringan' => 'abc']))->assertSessionHasErrors('deadline_ringan');
     }

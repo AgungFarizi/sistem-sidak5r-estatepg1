@@ -50,6 +50,11 @@
             .report-note { font-size: 8pt !important; }
         }
     </style>
+    @if($cetakSemua)
+        <script>
+            window.addEventListener('load', () => window.print());
+        </script>
+    @endif
 </head>
 <body class="min-h-screen bg-canvas text-ink antialiased">
     @include('partials.header')
@@ -59,9 +64,9 @@
             <a href="{{ route('temuan.index') }}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
                 <x-icon name="arrow-left"/> Kembali ke daftar temuan
             </a>
-            <button type="button" onclick="window.print()" class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#FA3518] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#e02f16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">
+            <a href="{{ route('temuan.laporan-foto', array_merge($filter, ['cetak' => 1])) }}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#FA3518] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#e02f16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">
                 <x-icon name="download"/> Cetak / Simpan PDF
-            </button>
+            </a>
         </div>
 
         <section class="card p-5 sm:p-6">
@@ -72,7 +77,7 @@
                     <p class="mt-1 text-sm text-muted">Foto saat sidak, keterangan mandor, foto setelah tindakan, dan catatan tindak lanjut.</p>
                 </div>
                 <div class="rounded-xl bg-brand-50 px-4 py-2 text-sm text-brand">
-                    <span class="font-semibold">{{ $items->count() }}</span> temuan - {{ $labelPeriode }}
+                    <span class="font-semibold">{{ $jumlahTemuan }}</span> temuan - {{ $labelPeriode }}
                 </div>
             </div>
 
@@ -109,6 +114,10 @@
             </form>
         </section>
 
+        @if(! $cetakSemua && $items->total() > 0)
+            <p class="no-print mt-3 text-sm text-muted">Menampilkan {{ $items->firstItem() }}–{{ $items->lastItem() }} dari {{ $items->total() }} temuan.</p>
+        @endif
+
         <div class="report-table-wrap mt-5 overflow-x-auto rounded-xl border border-line bg-white">
             <table class="report-table min-w-[1100px] w-full border-collapse text-left text-xs">
                 <thead class="bg-brand-50 text-ink">
@@ -124,7 +133,7 @@
                 <tbody class="divide-y divide-line">
                     @forelse($items as $nomor => $temuan)
                         <tr class="report-row align-top">
-                            <td class="px-3 py-3 font-semibold">{{ $nomor + 1 }}</td>
+                            <td class="px-3 py-3 font-semibold">{{ $cetakSemua ? $loop->iteration : $items->firstItem() + $loop->index }}</td>
                             <td class="px-3 py-3">
                                 <div class="font-semibold">{{ $temuan->tanggal_temuan->format('d/m/Y H:i') }}</div>
                                 <div class="mt-1 text-muted">{{ $temuan->no_tiket }}</div>
@@ -141,7 +150,7 @@
                                         @foreach($temuan->fotoSebelum as $foto)
                                             <figure class="min-w-0">
                                                 @if($foto->tersedia())
-                                                    <img src="{{ $foto->url() }}" alt="Foto saat sidak {{ $temuan->no_tiket }}" class="report-photo rounded-lg border border-line" loading="eager">
+                                                    <img src="{{ $foto->url() }}" alt="Foto saat sidak {{ $temuan->no_tiket }}" class="report-photo rounded-lg border border-line" loading="{{ $cetakSemua ? 'eager' : 'lazy' }}">
                                                 @else
                                                     <div class="report-photo-missing rounded-lg">Foto sudah dihapus sesuai masa simpan</div>
                                                 @endif
@@ -163,7 +172,7 @@
                                         @foreach($temuan->fotoSesudah as $foto)
                                             <figure class="min-w-0">
                                                 @if($foto->tersedia())
-                                                    <img src="{{ $foto->url() }}" alt="Foto setelah tindakan {{ $temuan->no_tiket }}" class="report-photo rounded-lg border border-line" loading="eager">
+                                                    <img src="{{ $foto->url() }}" alt="Foto setelah tindakan {{ $temuan->no_tiket }}" class="report-photo rounded-lg border border-line" loading="{{ $cetakSemua ? 'eager' : 'lazy' }}">
                                                 @else
                                                     <div class="report-photo-missing rounded-lg">Foto sudah dihapus sesuai masa simpan</div>
                                                 @endif
@@ -195,6 +204,9 @@
                 </tbody>
             </table>
         </div>
+        @if(! $cetakSemua && $items->hasPages())
+            <div class="no-print mt-5">{{ $items->links() }}</div>
+        @endif
     </main>
 
     <footer class="border-t border-line bg-white py-4 text-center text-xs text-muted">© 2026 Manajemen & K3 · Sidak Internal 5R - Estate PG1 v1.1</footer>

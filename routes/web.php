@@ -39,7 +39,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/profil', [ProfilController::class, 'update'])->name('profil.update');
 
     Route::get('/temuan', [TemuanController::class, 'index'])->name('temuan.index');
-    Route::get('/temuan/export', [TemuanController::class, 'export'])->name('temuan.export');
     Route::get('/temuan/laporan-foto', [TemuanController::class, 'laporanFoto'])
         ->middleware(RoleMiddleware::class . ':admin,mandor,kabag')
         ->name('temuan.laporan-foto');

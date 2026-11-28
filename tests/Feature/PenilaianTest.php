@@ -307,7 +307,7 @@ class PenilaianTest extends TestCase
         $this->assertSame('Mixer - Lakop', $t->areaLabel());
     }
 
-    public function test_lokasi_tampil_di_form_daftar_detail_csv_dan_pesan_wa(): void
+    public function test_lokasi_tampil_di_form_daftar_detail_dan_pesan_wa(): void
     {
         $this->actingAs($this->gyak)->get('/temuan/buat')->assertOk()->assertSee('Lokasi di Mixer')->assertSee('Kijung')->assertSee('Divisi 2')->assertSee('name="lokasi_id"', false);
         $this->buatTemuan($this->gyak, $this->mixer, $this->lok($this->mixer, 'Divisi 2')->id)->assertSessionHasNoErrors();
@@ -318,10 +318,6 @@ class PenilaianTest extends TestCase
         $this->actingAs($this->gyak)->get('/temuan?lokasi_id=' . $t->lokasi_id)->assertOk()->assertSee($t->no_tiket);
         $this->actingAs($this->gyak)->get("/temuan/{$t->id}")->assertOk()->assertSee('Mixer / Divisi 2');
         $this->actingAs($this->gyak)->get('/dashboard')->assertOk()->assertSee('Mixer - Divisi 2');
-        $csv = $this->actingAs($this->admin)->get('/temuan/export')->streamedContent();
-        $this->assertStringContainsString('Lokasi', explode("\n", $csv)[0]);
-        $this->assertStringContainsString('Divisi 2', $csv);
-
         $isi = NotifikasiLog::where('jenis', 'awal')->first()->isi;
         $this->assertStringContainsString('Lokasi: Divisi 2', $isi);
         $this->assertStringContainsString('Mixer - Divisi 2', Temuan::first() ? $this->actingAs($this->gyak)->get('/temuan')->getContent() : '');
