@@ -11,7 +11,7 @@
     $warna = \App\Models\Penilaian::warna($s['nilai']);
     $persen = $s['persen'];
 @endphp
-<div class="card border-t-4 {{ $border }} p-4 sm:p-5">
+<div class="card score-card border-t-4 {{ $border }} p-4 sm:p-5" data-score-animate style="--score-delay: {{ $animasiDelay ?? 0 }}ms">
     <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
             <div class="flex items-center gap-1.5 font-bold"><x-icon name="pin" class="h-4 w-4 shrink-0 text-muted"/><span class="truncate">{{ $s['lokasi']->nama }}</span></div>
@@ -36,7 +36,7 @@
     </div>
 
     @if($s['nilai'] !== null)
-        <div class="mt-3 h-2 overflow-hidden rounded-full bg-line"><div class="h-full rounded-full {{ $warna[0] }}" style="width: {{ $s['persen_nilai'] }}%"></div></div>
+        <div class="mt-3 h-2 overflow-hidden rounded-full bg-line"><div class="score-progress-fill h-full rounded-full {{ $warna[0] }}" style="width: {{ $s['persen_nilai'] }}%"></div></div>
         <div class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs text-muted">
             <span>
                 @if($s['sebelumnya'] !== null)

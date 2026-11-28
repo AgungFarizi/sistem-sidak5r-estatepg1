@@ -6,20 +6,14 @@
     $mandor = $u->isRole('mandor');
 @endphp
 
-<div class="flex flex-wrap items-end justify-between gap-3">
-    <div>
-        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Nilai 5R</h1>
-        <p class="mt-1 text-sm text-muted">Penilaian manual oleh mandor dengan skala 1 sampai 5 untuk setiap lokasi. Perubahan dibandingkan dengan penilaian sebelumnya.</p>
-    </div>
-    @if($mandor)
-        <a href="{{ route('penilaian.create') }}" class="btn-primary"><x-icon name="star"/> Beri nilai 5R</a>
-    @endif
-</div>
+<x-page-heading title="Nilai 5R" subtitle="Evaluasi kondisi area kerja berdasarkan penilaian mandor dengan skala 1–5 serta analisis perkembangan nilai dibandingkan dengan hasil evaluasi sebelumnya.">
+    @if($mandor)<a href="{{ route('penilaian.create') }}" class="btn-accent"><x-icon name="star"/> Beri nilai 5R</a>@endif
+</x-page-heading>
 
 {{-- Ringkasan perubahan --}}
 <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-    @foreach([['Naik', $ringkas['naik'], 'arrow-up', 'bg-brand-50 text-brand'], ['Turun', $ringkas['turun'], 'arrow-down', 'bg-red-50 text-red-700'], ['Tetap', $ringkas['tetap'], 'minus', 'bg-sky-50 text-sky-700'], ['Belum dinilai', $ringkas['belum'], 'clock', 'bg-slate-100 text-slate-600']] as [$lb, $n, $ik, $cp])
-        <div class="card p-3 sm:p-4">
+    @foreach([['Naik', $ringkas['naik'], 'arrow-up', 'bg-brand-50 text-brand'], ['Turun', $ringkas['turun'], 'arrow-down', 'bg-red-50 text-red-700'], ['Tetap', $ringkas['tetap'], 'minus', 'bg-sky-50 text-sky-700'], ['Belum dinilai', $ringkas['belum'], 'clock', 'bg-slate-100 text-slate-600']] as $ringkasIndex => [$lb, $n, $ik, $cp])
+        <div class="card score-card p-3 sm:p-4" data-score-animate style="--score-delay: {{ $ringkasIndex * 65 }}ms">
             <span class="grid h-9 w-9 place-items-center rounded-lg {{ $cp }}"><x-icon :name="$ik" class="h-[18px] w-[18px]"/></span>
             <div class="mt-2 text-2xl font-bold leading-none sm:text-3xl">{{ $n }}</div>
             <div class="mt-1 text-xs text-muted">Lokasi {{ strtolower($lb) }}</div>
@@ -57,8 +51,8 @@
             @endif
         </div>
         <div class="mt-3 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-            @foreach($a['lokasi'] as $s)
-                @include('partials.kartu-lokasi', ['s' => $s])
+            @foreach($a['lokasi'] as $lokasiIndex => $s)
+                @include('partials.kartu-lokasi', ['s' => $s, 'animasiDelay' => $lokasiIndex * 65])
             @endforeach
         </div>
     </section>

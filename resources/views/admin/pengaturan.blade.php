@@ -1,8 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Pengaturan')
 @section('content')
-<h1 class="text-2xl font-bold">Pengaturan</h1>
-<p class="mt-1 text-sm text-muted">Durasi deadline dihitung hanya pada jam kerja di bawah ini (di luar hari libur).</p>
+<x-page-heading title="Pengaturan" subtitle="Durasi deadline dihitung hanya pada jam kerja di bawah ini (di luar hari libur)." />
 
 <form method="POST" action="{{ route('pengaturan.update') }}" class="mt-6 space-y-6">
     @csrf
@@ -73,6 +72,6 @@
         </div>
     </section>
 
-    <button class="btn-primary">Simpan pengaturan</button>
+    <button class="btn-primary bg-blue-600 hover:bg-blue-700">Simpan pengaturan</button>
 </form>
 @endsection

@@ -109,6 +109,157 @@
     .td-cell {
         @apply px-3 py-3 text-sm align-top;
     }
+
+    .flash-notifications {
+        position: fixed;
+        z-index: 100;
+        top: 1rem;
+        left: 50%;
+        display: grid;
+        width: min(92vw, 34rem);
+        max-height: calc(100vh - 2rem);
+        gap: .75rem;
+        overflow-y: auto;
+        transform: translateX(-50%);
+        pointer-events: none;
+    }
+
+    .flash-toast {
+        --flash-accent: var(--color-brand);
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: .875rem;
+        overflow: hidden;
+        padding: 1rem 3rem 1rem 1rem;
+        border: 1px solid var(--color-line);
+        border-left: 4px solid var(--flash-accent);
+        border-radius: 1rem;
+        background: #fff;
+        box-shadow: 0 18px 48px rgb(23 35 27 / .18);
+        color: var(--color-ink);
+        pointer-events: auto;
+        animation: flash-toast-in .28s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    .flash-toast--warning {
+        --flash-accent: var(--color-accent-ink);
+    }
+
+    .flash-toast--error {
+        --flash-accent: #b91c1c;
+    }
+
+    .flash-toast__icon {
+        display: grid;
+        width: 2.5rem;
+        height: 2.5rem;
+        flex: none;
+        place-items: center;
+        border-radius: 9999px;
+        background: var(--color-brand-50);
+        color: var(--color-brand-dark);
+    }
+
+    .flash-toast__icon--warning {
+        background: var(--color-accent-50);
+        color: var(--color-accent-ink);
+    }
+
+    .flash-toast__icon--error {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .flash-toast__body {
+        min-width: 0;
+        flex: 1;
+        padding-top: .125rem;
+    }
+
+    .flash-toast__title {
+        font-size: .875rem;
+        font-weight: 700;
+        line-height: 1.25rem;
+    }
+
+    .flash-toast__message,
+    .flash-toast__errors {
+        margin-top: .25rem;
+        color: var(--color-muted);
+        font-size: .875rem;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .flash-toast__errors {
+        max-height: 10rem;
+        overflow-y: auto;
+        padding-left: 1.1rem;
+        list-style: disc;
+    }
+
+    .flash-toast__close {
+        position: absolute;
+        top: .625rem;
+        right: .625rem;
+        display: grid;
+        width: 2rem;
+        height: 2rem;
+        place-items: center;
+        border: 0;
+        border-radius: 9999px;
+        background: transparent;
+        color: var(--color-muted);
+        cursor: pointer;
+        transition: background-color .15s ease, color .15s ease;
+    }
+
+    .flash-toast__close:hover {
+        background: var(--color-pill);
+        color: var(--color-ink);
+    }
+
+    .flash-toast__progress {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 3px;
+        transform: scaleX(1);
+        transform-origin: left;
+        background: var(--flash-accent);
+        opacity: .55;
+        animation: flash-toast-progress var(--flash-duration) linear forwards;
+    }
+
+    .flash-toast--leaving {
+        animation: flash-toast-out .2s ease-in forwards;
+    }
+
+    .flash-toast--paused .flash-toast__progress {
+        animation-play-state: paused;
+    }
+
+    @keyframes flash-toast-in {
+        from { opacity: 0; transform: translateY(-.75rem) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes flash-toast-out {
+        to { opacity: 0; transform: translateY(-.5rem) scale(.98); }
+    }
+
+    @keyframes flash-toast-progress {
+        to { transform: scaleX(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .flash-toast,
+        .flash-toast__progress {
+            animation-duration: .01ms !important;
+        }
+    }
 }
 
 
@@ -207,6 +358,45 @@
 
 /* SKOR 5R: grafik beranimasi (hanya aktif bila JS menambah .anim-ready) */
 @layer components {
+    .score-animate-in {
+        animation: score-card-enter .55s cubic-bezier(.22, 1, .36, 1) var(--score-delay, 0ms) both;
+    }
+
+    .score-animate-in .score-progress-fill {
+        transform: scaleX(0);
+        transform-origin: left center;
+        animation: score-progress-enter .95s cubic-bezier(.22, 1, .36, 1) calc(var(--score-delay, 0ms) + 140ms) both;
+    }
+
+    .score-animate-in .score-mini-bar {
+        transform-box: fill-box;
+        transform-origin: center bottom;
+        animation: score-mini-rise .7s cubic-bezier(.22, 1, .36, 1) calc(var(--score-delay, 0ms) + var(--bar-delay, 0ms) + 100ms) both;
+    }
+
+    .score-animate-in .score-choice {
+        animation: score-choice-enter .36s cubic-bezier(.22, 1, .36, 1) calc(var(--score-delay, 0ms) + var(--choice-delay, 0ms)) both;
+    }
+
+    @keyframes score-card-enter {
+        from { opacity: 0; transform: translateY(12px) scale(.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes score-progress-enter {
+        to { transform: scaleX(1); }
+    }
+
+    @keyframes score-mini-rise {
+        from { transform: scaleY(.08); }
+        to { transform: scaleY(1); }
+    }
+
+    @keyframes score-choice-enter {
+        from { opacity: 0; transform: translateY(5px) scale(.96); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .gauge-arc {
         stroke-dashoffset: var(--to);
         transition: stroke-dashoffset 1.4s cubic-bezier(.22, 1, .36, 1) var(--d, 0s);
@@ -259,6 +449,17 @@
         .bar-fill,
         .pop {
             transition: none;
+        }
+
+        .score-animate-in,
+        .score-animate-in .score-progress-fill,
+        .score-animate-in .score-mini-bar,
+        .score-animate-in .score-choice {
+            animation: none;
+        }
+
+        .score-animate-in .score-progress-fill {
+            transform: none;
         }
     }
 }

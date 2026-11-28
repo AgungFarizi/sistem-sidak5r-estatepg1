@@ -11,14 +11,14 @@
     $warna = \App\Models\Penilaian::warna($a['rata'] !== null ? (int) round($a['rata']) : null);
     $persen = $a['persen'];
 @endphp
-<div class="card border-t-4 {{ $border }} p-4 sm:p-5">
+<div class="card score-card border-t-4 {{ $border }} p-4 sm:p-5" data-score-animate style="--score-delay: {{ $animasiDelay ?? 0 }}ms">
     <div class="flex items-start justify-between gap-2">
         <span class="flex min-w-0 items-center gap-1.5 text-sm font-bold"><x-icon name="pin" class="h-4 w-4 shrink-0 text-muted"/><span class="truncate">{{ $a['area']->nama }}</span></span>
         <span class="badge shrink-0 {{ $chip }}"><x-icon :name="$ikon" class="h-3.5 w-3.5"/> {{ $teksArah }}@if($persen !== null && $arah !== 'tetap') {{ $persen > 0 ? '+' : '' }}{{ $persen }}%@endif</span>
     </div>
     @if($a['rata'] !== null)
         <div class="mt-2 flex items-baseline gap-1"><span class="text-4xl font-extrabold leading-none {{ $warna[1] }}">{{ number_format($a['rata'], 1, ',', '') }}</span><span class="text-sm text-muted">/ 5 · {{ $a['persen_nilai'] }}%</span></div>
-        <div class="mt-3 h-2 overflow-hidden rounded-full bg-line"><div class="h-full rounded-full {{ $warna[0] }}" style="width: {{ $a['persen_nilai'] }}%"></div></div>
+        <div class="mt-3 h-2 overflow-hidden rounded-full bg-line"><div class="score-progress-fill h-full rounded-full {{ $warna[0] }}" style="width: {{ $a['persen_nilai'] }}%"></div></div>
     @else
         <p class="mt-2 text-sm text-muted">Belum ada penilaian.</p>
     @endif

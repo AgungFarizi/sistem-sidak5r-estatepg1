@@ -53,6 +53,91 @@ function initFotoInput(root) {
 
 document.querySelectorAll('[data-foto-input]').forEach(initFotoInput);
 
+const profilePhotoInput = document.querySelector('[data-profile-photo-input]');
+const profilePhotoPreview = document.querySelector('[data-profile-photo-preview]');
+const profilePhotoPlaceholder = document.querySelector('[data-profile-photo-placeholder]');
+let profilePhotoPreviewUrl;
+
+profilePhotoInput?.addEventListener('change', () => {
+    const file = profilePhotoInput.files?.[0];
+    if (!file || !file.type.startsWith('image/')) return;
+
+    if (profilePhotoPreviewUrl) URL.revokeObjectURL(profilePhotoPreviewUrl);
+    profilePhotoPreviewUrl = URL.createObjectURL(file);
+    profilePhotoPreview.src = profilePhotoPreviewUrl;
+    profilePhotoPreview.classList.remove('hidden');
+    profilePhotoPlaceholder?.classList.add('hidden');
+});
+
+window.addEventListener('beforeunload', () => {
+    if (profilePhotoPreviewUrl) URL.revokeObjectURL(profilePhotoPreviewUrl);
+});
+
+document.querySelectorAll('[data-flash-toast]').forEach((toast) => {
+    const duration = Number(toast.dataset.duration || 0);
+    let remaining = duration;
+    let startedAt = 0;
+    let timer = null;
+    let dismissed = false;
+
+    const dismiss = () => {
+        if (dismissed) return;
+
+        dismissed = true;
+        if (timer !== null) window.clearTimeout(timer);
+        toast.classList.add('flash-toast--leaving');
+        window.setTimeout(() => toast.remove(), 220);
+    };
+
+    const resume = () => {
+        if (duration === 0 || dismissed || timer !== null) return;
+
+        toast.classList.remove('flash-toast--paused');
+        startedAt = Date.now();
+        timer = window.setTimeout(dismiss, remaining);
+    };
+
+    const pause = () => {
+        if (timer === null || dismissed) return;
+
+        window.clearTimeout(timer);
+        timer = null;
+        remaining = Math.max(0, remaining - (Date.now() - startedAt));
+        toast.classList.add('flash-toast--paused');
+    };
+
+    toast.querySelector('[data-dismiss-flash]')?.addEventListener('click', dismiss);
+    toast.addEventListener('mouseenter', pause);
+    toast.addEventListener('mouseleave', resume);
+    toast.addEventListener('focusin', pause);
+    toast.addEventListener('focusout', (event) => {
+        if (!toast.contains(event.relatedTarget)) resume();
+    });
+    resume();
+});
+
+const scoreCards = document.querySelectorAll('[data-score-animate]');
+const reduceScoreMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (scoreCards.length > 0 && !reduceScoreMotion) {
+    const showScoreCard = (card) => card.classList.add('score-animate-in');
+
+    if ('IntersectionObserver' in window) {
+        const scoreObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+
+                showScoreCard(entry.target);
+                observer.unobserve(entry.target);
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
+
+        scoreCards.forEach((card) => scoreObserver.observe(card));
+    } else {
+        scoreCards.forEach(showScoreCard);
+    }
+}
+
 // Tutup menu header saat klik di luar
 document.addEventListener('click', (e) => {
     document.querySelectorAll('details[data-menu][open]').forEach((d) => {

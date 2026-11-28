@@ -1,12 +1,9 @@
 @extends('layouts.app')
 @section('title', $def['title'])
 @section('content')
-<h1 class="text-2xl font-bold">{{ $def['title'] }}</h1>
-<p class="mt-1 text-sm text-muted">{{ $def['hint'] }}</p>
-
-<div class="mt-4 flex justify-end">
-    <a href="{{ route('master.index', [$entity, 'create' => 1]) }}" class="btn-primary"><x-icon name="plus"/> Tambah data</a>
-</div>
+<x-page-heading :title="$def['title']" :subtitle="$def['hint']">
+    <a href="{{ route('master.index', [$entity, 'create' => 1]) }}" class="btn-primary bg-blue-600 hover:bg-blue-700"><x-icon name="plus"/> Tambah data</a>
+</x-page-heading>
 
 <div class="mt-6">
     <section class="card overflow-hidden">
@@ -31,9 +28,9 @@
                         @endforeach
                         <td class="td-cell sticky right-0 z-10 {{ $edit && $edit->id === $row->id ? 'bg-brand-50' : 'bg-white' }}">
                             <div class="flex justify-end gap-1">
-                                <a href="{{ route('master.index', [$entity, 'edit' => $row->id]) }}" class="grid size-10 place-items-center rounded-lg text-muted hover:bg-pill hover:text-ink sm:size-9" title="Ubah" aria-label="Ubah data"><x-icon name="pencil"/></a>
+                                <a href="{{ route('master.index', [$entity, 'edit' => $row->id]) }}" class="grid size-10 place-items-center rounded-lg bg-blue-50 text-blue-700 transition hover:bg-blue-100 hover:text-blue-800 sm:size-9" title="Ubah" aria-label="Ubah data"><x-icon name="pencil"/></a>
                                 @if($entity !== 'users' || $row->id !== auth()->id())
-                                    <a href="{{ route('master.index', [$entity, 'delete' => $row->id]) }}" class="grid size-10 place-items-center rounded-lg text-muted hover:bg-red-50 hover:text-red-700 sm:size-9" title="Hapus" aria-label="Hapus data"><x-icon name="trash"/></a>
+                                    <a href="{{ route('master.index', [$entity, 'delete' => $row->id]) }}" class="grid size-10 place-items-center rounded-lg bg-red-50 text-red-700 transition hover:bg-red-100 hover:text-red-800 sm:size-9" title="Hapus" aria-label="Hapus data"><x-icon name="trash"/></a>
                                 @endif
                             </div>
                         </td>

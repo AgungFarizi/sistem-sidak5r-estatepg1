@@ -1,15 +1,39 @@
 @php
     $bagianPeriode = [];
+    $tanggalTerpilih = null;
     if (! empty($filter['tanggal'])) {
-        $bagianPeriode[] = 'Tanggal ' . \Illuminate\Support\Carbon::createFromFormat('Y-m-d', $filter['tanggal'])->format('d/m/Y');
+        $tanggalTerpilih = \Illuminate\Support\Carbon::createFromFormat('Y-m-d', $filter['tanggal']);
+        $namaBulanTanggal = $bulanList[(int) $tanggalTerpilih->format('n')];
+        $bagianPeriode[] = $tanggalTerpilih->format('d') . ' ' . $namaBulanTanggal . ' ' . $tanggalTerpilih->format('Y');
     }
-    if (! empty($filter['bulan'])) {
-        $bagianPeriode[] = $bulanList[(int) $filter['bulan']];
+
+    $bulanBerbedaDariTanggal = $tanggalTerpilih !== null
+        && ! empty($filter['bulan'])
+        && (int) $filter['bulan'] !== (int) $tanggalTerpilih->format('n');
+    $tahunBerbedaDariTanggal = $tanggalTerpilih !== null
+        && ! empty($filter['tahun'])
+        && (int) $filter['tahun'] !== (int) $tanggalTerpilih->format('Y');
+
+    if ($tanggalTerpilih === null) {
+        $bagianRentang = [];
+        if (! empty($filter['bulan'])) {
+            $bagianRentang[] = $bulanList[(int) $filter['bulan']];
+        }
+        if (! empty($filter['tahun'])) {
+            $bagianRentang[] = $filter['tahun'];
+        }
+        if ($bagianRentang !== []) {
+            $bagianPeriode[] = implode(' ', $bagianRentang);
+        }
     }
-    if (! empty($filter['tahun'])) {
-        $bagianPeriode[] = $filter['tahun'];
+
+    if ($bulanBerbedaDariTanggal) {
+        $bagianPeriode[] = 'Bulan ' . $bulanList[(int) $filter['bulan']];
     }
-    $labelPeriode = $bagianPeriode === [] ? 'Semua periode' : implode(' - ', $bagianPeriode);
+    if ($tahunBerbedaDariTanggal) {
+        $bagianPeriode[] = 'Tahun ' . $filter['tahun'];
+    }
+    $labelPeriode = $bagianPeriode === [] ? 'Semua periode' : implode(' · ', $bagianPeriode);
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -24,16 +48,19 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         @page { size: A4 landscape; margin: 10mm; }
+        .report-table { font-family: "Times New Roman", Times, serif; font-size: 11pt; }
         .report-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
         .report-photo-missing { display: grid; width: 100%; aspect-ratio: 4 / 3; place-items: center; padding: 8px; background: #f1f5f9; color: #64748b; text-align: center; }
+        .report-logo { width: 52px; height: 52px; flex: none; object-fit: contain; }
 
         @media print {
             body { background: #fff !important; }
             header, footer, .no-print { display: none !important; }
             .report-main { width: 100% !important; max-width: none !important; padding: 0 !important; }
+            .report-logo { width: 16mm; height: 16mm; }
             .report-table-wrap { overflow: visible !important; border: 0 !important; }
             .report-table { width: 100% !important; min-width: 0 !important; table-layout: fixed; border-collapse: collapse !important; }
-            .report-table th, .report-table td { border: 1px solid #cbd5e1 !important; padding: 5px !important; font-size: 9pt !important; vertical-align: top; }
+            .report-table th, .report-table td { border: 1px solid #cbd5e1 !important; padding: 5px !important; font-family: "Times New Roman", Times, serif !important; font-size: 11pt !important; vertical-align: top; }
             .report-table th { background: #eaf3ec !important; color: #17231b !important; print-color-adjust: exact; }
             .report-table th:nth-child(1) { width: 4% !important; }
             .report-table th:nth-child(2) { width: 12% !important; }
@@ -41,7 +68,7 @@
             .report-table th:nth-child(4) { width: 28% !important; }
             .report-table th:nth-child(5) { width: 29% !important; }
             .report-table th:nth-child(6) { width: 12% !important; }
-            .report-table td:last-child .badge { display: inline-flex; max-width: 100%; white-space: normal !important; overflow-wrap: anywhere; font-size: 9pt !important; line-height: 1.25; }
+            .report-table td:last-child .badge { display: inline-flex; max-width: 100%; white-space: normal !important; overflow-wrap: anywhere; font-family: "Times New Roman", Times, serif !important; font-size: 11pt !important; line-height: 1.25; }
             .report-photo-grid { display: block; }
             .report-photo-grid figure { margin-bottom: 3mm; break-inside: avoid; page-break-inside: avoid; }
             .report-photo { height: 48mm; max-height: none; aspect-ratio: auto; object-fit: contain; background: #f8fafc; }
@@ -71,13 +98,16 @@
 
         <section class="card p-5 sm:p-6">
             <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-brand">Sidak Internal 5R - Estate PG1</p>
-                    <h1 class="mt-1 text-2xl font-bold">Laporan Hasil Sidak </h1>
-                    <p class="mt-1 text-sm text-muted">Foto saat sidak, keterangan mandor, foto setelah tindakan, dan catatan tindak lanjut.</p>
+                <div class="flex min-w-0 items-center gap-3 border-l-4 border-brand pl-4 sm:gap-4">
+                    <img src="{{ asset('images/logo-ggp.png') }}" alt="Logo GGP" class="report-logo">
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-brand">Sidak Internal 5R - Estate PG1</p>
+                        <h1 class="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">Laporan Hasil Sidak</h1>
+                        <p class="mt-1 text-sm text-muted">Bukti dokumentasi temuan inspeksi, informasi dari mandor, dokumentasi kondisi setelah perbaikan, serta rekam tindak lanjut atas setiap temuan.</p>
+                    </div>
                 </div>
                 <div class="rounded-xl bg-brand-50 px-4 py-2 text-sm text-brand">
-                    <span class="font-semibold">{{ $jumlahTemuan }}</span> temuan - {{ $labelPeriode }}
+                    <span class="font-semibold">{{ $jumlahTemuan }}</span> temuan <span class="mx-1 text-brand/50">·</span> {{ $labelPeriode }}
                 </div>
             </div>
 
@@ -108,7 +138,7 @@
                 </div>
                 <p class="mt-2 text-xs text-muted">Filter tanggal, bulan, dan tahun dapat digabung. Jika dikosongkan, semua periode yang dapat Anda akses akan ditampilkan.</p>
                 <div class="mt-4 flex flex-wrap gap-2">
-                    <button class="btn-primary"><x-icon name="check"/> Tampilkan laporan</button>
+                    <button class="btn-primary bg-blue-600 hover:bg-blue-700"><x-icon name="check"/> Tampilkan laporan</button>
                     <a href="{{ route('temuan.laporan-foto') }}" class="btn-outline">Atur ulang</a>
                 </div>
             </form>
@@ -167,7 +197,12 @@
                                 </div>
                             </td>
                             <td class="px-3 py-3">
-                                @if($temuan->fotoSesudah->isNotEmpty())
+                                @php($fotoSesudahAda = $temuan->fotoSesudah->isNotEmpty())
+                                @php($catatanTindakLanjut = $temuan->tindakLanjut->filter(fn ($tindakLanjut) => filled($tindakLanjut->catatan)))
+                                @if(! $fotoSesudahAda && $catatanTindakLanjut->isEmpty())
+                                    <p class="font-semibold text-red-700">Belum ada tindakan.</p>
+                                @else
+                                @if($fotoSesudahAda)
                                     <div class="report-photo-grid grid grid-cols-2 gap-2">
                                         @foreach($temuan->fotoSesudah as $foto)
                                             <figure class="min-w-0">
@@ -181,18 +216,20 @@
                                         @endforeach
                                     </div>
                                 @else
-                                    <p class="text-muted">Belum ada foto setelah tindakan.</p>
+                                    <p class="text-red-700">Belum ada foto setelah tindakan.</p>
                                 @endif
 
-                                @php($catatanTindakLanjut = $temuan->tindakLanjut->filter(fn ($tindakLanjut) => filled($tindakLanjut->catatan)))
                                 @forelse($catatanTindakLanjut as $tindakLanjut)
                                     <div class="report-note mt-2 rounded-lg bg-pill p-2">
                                         <div class="text-[10px] text-muted">{{ $tindakLanjut->created_at?->format('d/m/Y H:i') }} · {{ $tindakLanjut->pic?->nama ?? $tindakLanjut->user?->name ?? 'Pelaksana' }}</div>
                                         <p class="mt-1 whitespace-pre-line">{{ $tindakLanjut->catatan }}</p>
                                     </div>
                                 @empty
-                                    <p class="report-note mt-2 text-muted">Belum ada keterangan tindakan.</p>
+                                    @if($fotoSesudahAda)
+                                        <p class="report-note mt-2 text-red-700">Belum ada keterangan tindakan.</p>
+                                    @endif
                                 @endforelse
+                                @endif
                             </td>
                             <td class="px-3 py-3"><span class="badge {{ $temuan->statusClass() }}">{{ $temuan->statusLabel() }}</span></td>
                         </tr>
@@ -209,6 +246,6 @@
         @endif
     </main>
 
-    <footer class="border-t border-line bg-white py-4 text-center text-xs text-muted">© 2026 Manajemen & K3 · Sidak Internal 5R - Estate PG1 v1.1</footer>
+    <footer class="border-t border-line bg-white py-4 text-center text-xs text-muted">© 2026 Sidak Internal 5R - Estate PG1 v1.1</footer>
 </body>
 </html>

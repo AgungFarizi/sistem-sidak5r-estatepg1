@@ -4,7 +4,7 @@
     $nav = [];
     if ($u) {
         $nav[] = ['Dashboard', 'dashboard', 'home', 'dashboard'];
-        $nav[] = ['Daftar Temuan', 'temuan.index', 'list', 'temuan.index'];
+        $nav[] = ['Daftar Hasil Sidak', 'temuan.index', 'list', 'temuan.index'];
         if ($u->isRole('admin', 'mandor', 'kabag')) $nav[] = ['Laporan Foto Temuan', 'temuan.laporan-foto', 'download', 'temuan.laporan-foto'];
         if ($u->isRole('mandor')) $nav[] = ['Buat Temuan Baru', 'temuan.create', 'plus', 'temuan.create'];
         if ($u->isRole('mandor')) $nav[] = ['Beri Nilai 5R', 'penilaian.create', 'check', 'penilaian.create'];
@@ -49,13 +49,29 @@
             @if($u)
             <details class="relative" data-menu>
                 <summary class="btn-pill cursor-pointer list-none select-none" title="Daftar Menu">
+                    <span class="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-brand">
+                        @if($u->profile_photo_path)
+                            <img src="{{ $u->profilePhotoUrl() }}" alt="" class="h-full w-full object-cover">
+                        @else
+                            <x-icon name="user" class="h-4 w-4"/>
+                        @endif
+                    </span>
                     <x-icon name="menu" class="h-[18px] w-[18px] text-muted"/>
                     <span class="hidden sm:inline">Daftar Menu</span>
                 </summary>
                 <div class="absolute right-0 z-40 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-xl border border-line bg-white p-2 shadow-lg">
-                    <div class="border-b border-line px-3 pb-2 pt-1">
-                        <div class="truncate text-sm font-semibold">{{ $u->name }}</div>
-                        <div class="text-xs text-muted">{{ $u->role_label }}</div>
+                    <div class="flex items-center gap-3 border-b border-line px-3 pb-3 pt-1">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-brand">
+                            @if($u->profile_photo_path)
+                                <img src="{{ $u->profilePhotoUrl() }}" alt="Foto profil {{ $u->name }}" class="h-full w-full object-cover">
+                            @else
+                                <x-icon name="user" class="h-5 w-5"/>
+                            @endif
+                        </span>
+                        <div class="min-w-0">
+                            <div class="truncate text-sm font-semibold">{{ $u->name }}</div>
+                            <div class="truncate text-xs text-muted">{{ $u->role_label }}</div>
+                        </div>
                     </div>
                     <nav class="max-h-[60vh] overflow-y-auto py-1">
                         @foreach($nav as [$label, $route, $icon, $match])

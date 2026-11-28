@@ -33,7 +33,7 @@
 
                 <h1 class="relative mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-[28px]">Sidak Internal 5R</h1>
                 <p class="relative mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
-                    Pilih sistem untuk melanjutkan aktivitas kerja Anda.
+                    Wujudkan lingkungan kerja yang ringkas, rapi, resik, rawat, dan rajin bersama-sama.
                 </p>
             </div>
 
@@ -62,7 +62,7 @@
                 <a href="{{ route('login') }}"
                    class="group mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white shadow-md shadow-brand/20 transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-lg active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none"
                    style="border-radius:16px;background-image:linear-gradient(to bottom, rgba(255,255,255,0.14), rgba(255,255,255,0));">
-                    Masuk ke Sistem Sidak
+                    Masuk ke Sistem
                     <x-icon name="arrow-right" class="size-[18px] transition-transform duration-200 group-hover:translate-x-1 group-active:translate-x-0 motion-reduce:transform-none motion-reduce:transition-none"/>
                 </a>
 

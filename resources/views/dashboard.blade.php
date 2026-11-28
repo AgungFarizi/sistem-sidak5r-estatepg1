@@ -40,9 +40,9 @@
         <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-4xl">{{ $salam }}, {{ $namaDepan }}</h1>
         <p class="mt-2 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
             @if($isMandor)
-                Dokumentasikan temuan 5R, tindak lanjuti setiap perbaikan, dan pastikan lingkungan kerja selalu terjaga.
+                Catat setiap temuan, tuntaskan setiap perbaikan, dan jaga tempat kerja tetap rapi dan aman.
             @else
-                Portal untuk mencatat, memantau, dan menindaklanjuti temuan sidak <strong class="text-white">5R di tempat kerja</strong>, dari temuan mandor sampai bukti perbaikan PIC.
+                Portal pengelolaan data pengguna dan monitoring kegiatan <strong class="text-white">SIDAK 5R</strong> yang dilengkapi dengan informasi hasil inspeksi serta perkembangan kondisi area kerja.
             @endif
         </p>
 
@@ -158,15 +158,15 @@
 
 @if($isMandor)
     <div class="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
-        @foreach($nilai->first()['lokasi'] as $s)
-            @include('partials.kartu-lokasi', ['s' => $s])
+        @foreach($nilai->first()['lokasi'] as $lokasiIndex => $s)
+            @include('partials.kartu-lokasi', ['s' => $s, 'animasiDelay' => $lokasiIndex * 65])
         @endforeach
     </div>
     <a href="{{ route('penilaian.create') }}" class="btn-accent mt-3 w-full sm:w-auto"><x-icon name="star"/> Beri nilai 5R</a>
 @else
     <div class="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
-        @foreach($nilai as $a)
-            @include('partials.kartu-area', ['a' => $a])
+        @foreach($nilai as $areaIndex => $a)
+            @include('partials.kartu-area', ['a' => $a, 'animasiDelay' => $areaIndex * 75])
         @endforeach
     </div>
 @endif

@@ -1,8 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Persetujuan Perpanjangan')
 @section('content')
-<h1 class="text-2xl font-bold">Persetujuan Perpanjangan Deadline</h1>
-<p class="mt-1 text-sm text-muted">Kabag tidak dapat memperpanjang sendiri. Pengajuan diputuskan oleh K3 / Admin.</p>
+<x-page-heading title="Persetujuan Perpanjangan Deadline" subtitle="Kabag tidak dapat memperpanjang sendiri. Pengajuan diputuskan oleh K3 / Admin." />
 
 <div class="mt-6 space-y-4">
     @forelse($menunggu as $p)

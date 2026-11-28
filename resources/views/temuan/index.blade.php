@@ -1,16 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Daftar Temuan')
+@section('title', 'Daftar Hasil Sidak')
 @section('content')
-<div class="flex flex-wrap items-end justify-between gap-3">
-    <div>
-        <h1 class="text-2xl font-bold">Daftar Temuan</h1>
-        <p class="text-sm text-muted">{{ $items->total() }} temuan ditemukan</p>
-    </div>
-    <div class="flex flex-wrap gap-2">
-        @if(auth()->user()->isRole('admin', 'mandor', 'kabag'))<a href="{{ route('temuan.laporan-foto') }}" class="btn-accent"><x-icon name="download"/> Laporan Foto</a>@endif
-        @if(auth()->user()->isRole('mandor'))<a href="{{ route('temuan.create') }}" class="btn-primary"><x-icon name="plus"/> Temuan baru</a>@endif
-    </div>
-</div>
+<x-page-heading title="Daftar Hasil Sidak" :subtitle="$items->total().' temuan ditemukan'">
+    @if(auth()->user()->isRole('admin', 'mandor', 'kabag'))<a href="{{ route('temuan.laporan-foto') }}" class="btn-accent"><x-icon name="download"/> Laporan Foto</a>@endif
+    @if(auth()->user()->isRole('mandor'))<a href="{{ route('temuan.create') }}" class="btn-danger"><x-icon name="plus"/> Temuan baru</a>@endif
+</x-page-heading>
 
 <form method="GET" class="card mt-5 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
     <input name="q" value="{{ request('q') }}" placeholder="Cari tiket / deskripsi" class="input sm:col-span-2 lg:col-span-4">
@@ -21,8 +15,8 @@
     <select name="severity" class="input"><option value="">Semua tingkat</option>@foreach(\App\Models\Temuan::SEVERITY as $k => $v)<option value="{{ $k }}" @selected(request('severity') === $k)>{{ $v }}</option>@endforeach</select>
     <div><label class="mb-1 block text-xs text-muted">Dari tanggal</label><input type="date" name="dari" value="{{ request('dari') }}" class="input"></div>
     <div><label class="mb-1 block text-xs text-muted">Sampai tanggal</label><input type="date" name="sampai" value="{{ request('sampai') }}" class="input"></div>
-    <label class="flex items-center gap-2 text-sm sm:col-span-2 lg:pt-5"><input type="checkbox" name="overdue" value="1" @checked(request('overdue')) class="rounded border-line text-brand focus:ring-brand"> Hanya yang melewati deadline</label>
-    <div class="flex gap-2 sm:col-span-2 lg:col-span-4"><button class="btn-primary">Terapkan filter</button><a href="{{ route('temuan.index') }}" class="btn-outline">Atur ulang</a></div>
+    <label class="flex items-center gap-2 text-sm sm:col-span-2 lg:pt-5"><input type="checkbox" name="overdue" value="1" class="rounded border-line accent-blue-600 focus:ring-blue-600"> Hanya yang melewati deadline</label>
+    <div class="flex gap-2 sm:col-span-2 lg:col-span-4"><button class="btn-primary bg-blue-600 hover:bg-blue-700">Terapkan filter</button><a href="{{ route('temuan.index') }}" class="btn-outline">Atur ulang</a></div>
 </form>
 
 <div class="mt-5 space-y-3">

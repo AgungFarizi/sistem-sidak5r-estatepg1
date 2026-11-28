@@ -223,7 +223,7 @@
     </main>
 
     <footer class="border-t border-line bg-white py-4 text-center text-xs text-muted">
-        © 2026 Manajemen & K3 · Sidak Internal 5R - Estate PG1 v1.1
+        © 2026 Sidak Internal 5R - Estate PG1 v1.1
     </footer>
 
     <script>

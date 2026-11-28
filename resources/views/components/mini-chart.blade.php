@@ -16,7 +16,7 @@
             $akhir = $k === count($data) - 1;
             $kelas = $r['nilai'] >= 4 ? 'fill-brand' : ($r['nilai'] === 3 ? 'fill-accent' : 'fill-red-500');
         @endphp
-        <rect x="{{ $x }}" y="{{ $dasar - $h }}" width="{{ $lebar }}" height="{{ $h }}" rx="2.5" class="{{ $kelas }}" opacity="{{ $akhir ? 1 : .5 }}">
+        <rect x="{{ $x }}" y="{{ $dasar - $h }}" width="{{ $lebar }}" height="{{ $h }}" rx="2.5" class="score-mini-bar {{ $kelas }}" style="--bar-delay: {{ $k * 70 }}ms" opacity="{{ $akhir ? 1 : .5 }}">
             <title>{{ $r['tanggal']->format('d/m/Y H:i') }}: nilai {{ $r['nilai'] }}</title>
         </rect>
     @endforeach

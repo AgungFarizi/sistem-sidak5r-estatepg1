@@ -2,8 +2,7 @@
 @section('title', 'Buat Temuan Baru')
 @section('content')
 <a href="{{ route('temuan.index') }}" class="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><x-icon name="arrow-left"/> Kembali</a>
-<h1 class="text-2xl font-bold">Buat Temuan Baru</h1>
-<p class="mt-1 text-sm text-muted">Isi temuan sidak. Setelah disimpan, WhatsApp otomatis dikirim ke PIC area.</p>
+<x-page-heading title="Buat Temuan Baru" subtitle="Isi temuan sidak. Setelah disimpan, WhatsApp otomatis dikirim ke PIC area." />
 
 <form method="POST" action="{{ route('temuan.store') }}" enctype="multipart/form-data" class="card mt-6 space-y-5 border-t-4 border-t-brand p-5 sm:p-6">
     @csrf
@@ -65,7 +64,7 @@
         @include('partials.foto-input', ['max' => 5])
     </div>
 
-    <button class="btn-primary w-full sm:w-auto"><x-icon name="send"/> Simpan &amp; kirim ke PIC</button>
+    <button class="btn-primary bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"><x-icon name="send"/> Simpan &amp; kirim ke PIC</button>
 </form>
 
 @push('scripts')

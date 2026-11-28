@@ -1,11 +1,30 @@
 @extends('layouts.app')
 @section('title', 'Profil')
 @section('content')
-<h1 class="text-2xl font-bold">Profil &amp; WhatsApp</h1>
-<p class="mt-1 text-sm text-muted">{{ $user->username }} · {{ $user->role_label }}</p>
+<div class="mx-auto w-full max-w-2xl">
+<x-page-heading title="Profile" :subtitle="$user->username.' · '.$user->role_label" />
 
-<form method="POST" action="{{ route('profil.update') }}" class="card mt-6 max-w-2xl space-y-5 border-t-4 border-t-brand p-5 sm:p-6">
+<form method="POST" action="{{ route('profil.update') }}" enctype="multipart/form-data" class="card mt-6 w-full space-y-5 border-t-4 border-t-brand p-5 sm:p-6">
     @csrf
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <label for="profile_photo" title="Klik untuk mengganti foto profil" class="group relative flex h-24 w-24 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-line bg-brand-50 text-brand transition hover:ring-2 hover:ring-brand/40">
+            @if($user->profile_photo_path)
+                <img data-profile-photo-preview src="{{ $user->profilePhotoUrl() }}" alt="" class="h-full w-full object-cover">
+            @else
+                <img data-profile-photo-preview alt="" class="hidden h-full w-full object-cover">
+                <span data-profile-photo-placeholder class="flex h-full w-full items-center justify-center"><x-icon name="user" class="h-10 w-10"/></span>
+            @endif
+            <span class="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-brand text-white"><x-icon name="camera" class="h-4 w-4"/></span>
+            <span class="sr-only">Klik untuk mengganti foto profil</span>
+        </label>
+        <div class="min-w-0 flex-1">
+            <label class="label" for="profile_photo">Foto profil</label>
+            <input id="profile_photo" data-profile-photo-input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp" class="input">
+            <p class="mt-1 text-xs text-muted">Klik foto atau pilih berkas untuk melihat pratinjau sebelum disimpan. Format JPG, PNG, atau WebP; maksimal 2 MB.</p>
+            @error('profile_photo')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
+        </div>
+    </div>
+
     <div class="grid gap-4 sm:grid-cols-2">
         <div><label class="label" for="name">Nama</label><input id="name" name="name" value="{{ old('name', $user->name) }}" class="input" required></div>
         <div><label class="label" for="no_wa">Nomor WhatsApp</label><input id="no_wa" name="no_wa" value="{{ old('no_wa', $user->no_wa) }}" class="input" placeholder="0812xxxxxxx"></div>
@@ -25,6 +44,7 @@
         <div><label class="label" for="password">Password baru</label><input id="password" type="password" name="password" class="input" autocomplete="new-password" placeholder="Kosongkan bila tidak diubah"></div>
         <div><label class="label" for="password_confirmation">Ulangi password baru</label><input id="password_confirmation" type="password" name="password_confirmation" class="input" autocomplete="new-password"></div>
     </div>
-    <button class="btn-primary">Simpan profil</button>
+    <button class="btn-primary bg-blue-600 hover:bg-blue-700">Simpan profil</button>
 </form>
+</div>
 @endsection
