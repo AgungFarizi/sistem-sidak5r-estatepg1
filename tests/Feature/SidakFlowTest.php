@@ -118,15 +118,73 @@ class SidakFlowTest extends TestCase
         $this->assertCount(2, $t->pics);
         $this->assertSame('2026-11-24 09:00', $t->deadline_terbaru->format('Y-m-d H:i')); // 8 jam kerja dari Senin 10:00
 
+        // Satu pesan per PIC: foto + teks + tombol "Perbaiki" dalam request yang sama
         Http::assertSentCount(2);
-        Http::assertSent(fn (Request $r) => $r->url() === 'https://api.fonnte.com/send'
-            && $r->hasHeader('Authorization', 'TOKEN-GYAK')
-            && str_contains($r['message'], $t->no_tiket)
-            && str_contains($r['message'], '/t/' . $t->token)
-            && in_array($r['target'], ['6281200000011', '6281200000012'], true));
+        Http::assertSent(function (Request $r) use ($t) {
+            if ($r->url() !== 'https://api.fonnte.com/send' || ! isset($r['templateJSON'])) {
+                return false;
+            }
+            $tpl = json_decode($r['templateJSON'], true);
+
+            return $r->hasHeader('Authorization', 'TOKEN-GYAK')
+                && str_contains($r['message'], $t->no_tiket)
+                && ! str_contains($r['message'], '/t/' . $t->token) // tautan tidak lagi tampil sebagai teks
+                && $tpl['buttons'][0]['message'] === 'Perbaiki'
+                && $tpl['buttons'][0]['url'] === route('pic.show', $t->token)
+                && in_array($r['target'], ['6281200000011', '6281200000012'], true);
+        });
         $this->assertSame(2, NotifikasiLog::where('status', 'terkirim')->count());
 
         $this->actingAs($this->gyak)->get("/temuan/{$t->id}")->assertOk()->assertSee('Log WhatsApp');
+    }
+
+    public function test_reminder_pic_dikirim_sebagai_satu_pesan_tombol_perbaiki(): void
+    {
+        $t = $this->buat();
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake(['api.fonnte.com/*' => Http::response(['status' => true], 200)]);
+
+        Carbon::setTestNow(Carbon::parse('2026-11-23 14:00', config('app.timezone')));
+        $this->artisan('sidak:proses')->assertSuccessful();
+
+        Http::assertSent(function (Request $r) use ($t) {
+            if (! isset($r['templateJSON'])) {
+                return false;
+            }
+            $tpl = json_decode($r['templateJSON'], true);
+
+            return str_contains($r['message'], $t->no_tiket)
+                && ! str_contains($r['message'], '/t/' . $t->token)
+                && $tpl['buttons'][0]['message'] === 'Perbaiki'
+                && str_contains($tpl['buttons'][0]['url'], '/t/' . $t->token);
+        });
+    }
+
+    public function test_tombol_ditolak_gateway_kirim_tautan_teks_sebagai_cadangan(): void
+    {
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake(function (Request $r) {
+            return isset($r['templateJSON'])
+                ? Http::response(['status' => false, 'reason' => 'button not supported'], 200)
+                : Http::response(['status' => true], 200);
+        });
+        $t = $this->buat();
+
+        // 2 PIC x (1 percobaan tombol ditolak + 1 cadangan teks) = 4 request, tetap 1 pesan sampai per PIC
+        $this->assertSame(2, NotifikasiLog::where('status', 'terkirim')->count());
+        Http::assertSentCount(4);
+        Http::assertSent(fn (Request $r) => ! isset($r['templateJSON'])
+            && str_contains($r['message'], '/t/' . $t->token));
+    }
+
+    public function test_tombol_bisa_dimatikan_lewat_config_dan_tautan_kembali_teks(): void
+    {
+        config(['sidak.wa.tombol' => false]);
+        $t = $this->buat();
+
+        Http::assertSentCount(2);
+        Http::assertNotSent(fn (Request $r) => isset($r['templateJSON']));
+        Http::assertSent(fn (Request $r) => str_contains($r['message'], '/t/' . $t->token));
     }
 
     public function test_nomor_awal_pic_wa_error_tidak_membuat_500(): void

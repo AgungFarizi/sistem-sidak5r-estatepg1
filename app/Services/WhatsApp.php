@@ -30,9 +30,12 @@ class WhatsApp
     public function send(NotifikasiLog $log): void
     {
         $to = self::normalisasi($log->tujuan);
+        $tombolUrl = $log->tombol_url;
+        $tombolLabel = $log->tombol_label ?: 'Perbaiki';
 
         if (config('sidak.wa.driver') === 'log') {
-            Log::info('[WA-LOG] ke '.$to."\n".$log->isi, ['media' => $log->media_url]);
+            $tombol = $tombolUrl ? "\n[Tombol: {$tombolLabel} -> {$tombolUrl}]" : '';
+            Log::info('[WA-LOG] ke '.$to."\n".$log->isi.$tombol, ['media' => $log->media_url]);
             $log->update(['status' => 'terkirim', 'sent_at' => now(), 'error' => 'Driver log: pesan tidak dikirim sungguhan']);
 
             return;
@@ -45,18 +48,70 @@ class WhatsApp
             return;
         }
 
+        if (! $tombolUrl || ! config('sidak.wa.tombol')) {
+            $this->kirimPesan($token, $to, $log->isi, $log);
+            $this->tandaiTerkirim($log);
+
+            return;
+        }
+
+        // Tautan dipindah dari teks ke tombol. Isi pesan di log tetap utuh (berisi tautan).
+        // Foto, teks, dan tombol dikirim dalam SATU pesan.
+        try {
+            $this->kirimPesan($token, $to, $this->tanpaTautan($log->isi, $tombolUrl), $log, true, [
+                'label' => $tombolLabel,
+                'url' => $tombolUrl,
+            ]);
+        } catch (\Throwable $e) {
+            // Gateway/perangkat menolak tombol: kirim ulang sebagai satu pesan teks berisi tautan agar PIC tetap menerima.
+            Log::warning('[WA] Tombol ditolak gateway, kirim tautan sebagai teks. '.$e->getMessage());
+            $this->kirimPesan($token, $to, $log->isi, $log);
+        }
+
+        $this->tandaiTerkirim($log);
+    }
+
+    private function tandaiTerkirim(NotifikasiLog $log): void
+    {
+        $log->update(['status' => 'terkirim', 'sent_at' => now(), 'error' => null]);
+    }
+
+    /** Buang tautan dari teks (sudah ada di tombol); titik dua penutup diganti titik. */
+    private function tanpaTautan(string $isi, string $url): string
+    {
+        $teks = trim(preg_replace("/[ \t]+\n/", "\n", str_replace($url, '', $isi)));
+
+        return preg_replace('/:\s*$/', '.', $teks);
+    }
+
+    /**
+     * Kirim satu pesan ke gateway. Foto temuan dilampirkan bila ada; $tombol (label + url)
+     * dikirim sebagai tombol URL Fonnte (templateJSON) pada request yang sama.
+     *
+     * @param  array{label: string, url: string}|null  $tombol
+     */
+    private function kirimPesan(string $token, string $to, string $teks, NotifikasiLog $log, bool $lampirkanFoto = true, ?array $tombol = null): void
+    {
         $payload = [
             'target' => $to,
-            'message' => $log->isi,
+            'message' => $teks,
         ];
 
-        if ($this->isPublicMediaUrl($log->media_url)) {
+        if ($tombol) {
+            $payload['templateJSON'] = json_encode([
+                'message' => $teks,
+                'footer' => 'Sidak 5R',
+                'buttons' => [['message' => $tombol['label'], 'url' => $tombol['url']]],
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+
+        if ($lampirkanFoto && $this->isPublicMediaUrl($log->media_url)) {
             $payload['url'] = $log->media_url;
             $res = Http::timeout(30)
                 ->withHeaders(['Authorization' => $token])
                 ->asForm()
                 ->post(config('sidak.wa.fonnte_url'), $payload);
-        } elseif ($mediaPath = $this->localMediaPath($log)) {
+        } elseif ($lampirkanFoto && ($mediaPath = $this->localMediaPath($log))) {
             $file = fopen($mediaPath, 'r');
             if ($file === false) {
                 throw new \RuntimeException('Foto temuan tidak dapat dibuka untuk dikirim ke WhatsApp.');
@@ -77,13 +132,9 @@ class WhatsApp
                 ->post(config('sidak.wa.fonnte_url'), $payload);
         }
 
-        if ($res->successful() && $res->json('status') === true) {
-            $log->update(['status' => 'terkirim', 'sent_at' => now(), 'error' => null]);
-
-            return;
+        if (! ($res->successful() && $res->json('status') === true)) {
+            throw new \RuntimeException('Gateway menolak: '.mb_substr($res->body(), 0, 300));
         }
-
-        throw new \RuntimeException('Gateway menolak: '.mb_substr($res->body(), 0, 300));
     }
 
     private function isPublicMediaUrl(?string $url): bool

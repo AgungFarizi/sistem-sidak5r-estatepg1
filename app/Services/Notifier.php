@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Jobs\SendWhatsAppJob;
 use App\Models\NotifikasiLog;
+use App\Models\Pic;
 use App\Models\Setting;
 use App\Models\Temuan;
 use App\Models\User;
@@ -31,7 +32,7 @@ Batas perbaikan: {deadline}
 *Uraian temuan*
 {deskripsi}
 
-Mohon lakukan perbaikan dan kirim foto bukti setelah selesai melalui tautan berikut:
+Mohon lakukan perbaikan dan kirim foto bukti setelah selesai:
 {tautan_pic}
 
 Terima kasih atas perhatian dan kerja samanya.
@@ -45,7 +46,7 @@ MESSAGE,
             'content' => <<<'MESSAGE'
 [Pengingat {nomor_pengingat}] Tiket {no_tiket} ({area_lokasi}) belum ada foto perbaikan.
 Sisa waktu: {sisa_waktu}.
-Kirim foto lewat link: {tautan_pic}
+Kirim foto perbaikan: {tautan_pic}
 MESSAGE,
         ],
         'pic_eskalasi' => [
@@ -66,7 +67,7 @@ MESSAGE,
 [Revisi] Perbaikan tiket {no_tiket} ({area_lokasi}) belum sesuai.
 Catatan {pelapor}: {catatan_revisi}
 Deadline baru: {deadline}
-Kirim ulang foto: {tautan_pic}
+Kirim ulang foto perbaikan: {tautan_pic}
 MESSAGE,
         ],
         'pic_perintah_kabag' => [
@@ -76,7 +77,7 @@ MESSAGE,
             'required_placeholders' => ['no_tiket', 'tautan_pic'],
             'content' => <<<'MESSAGE'
 [Sidak 5R - atas arahan Kabag {nama_kabag}] Mohon segera selesaikan tiket {no_tiket} ({area_lokasi}).
-Kirim foto lewat link: {tautan_pic}
+Kirim foto perbaikan: {tautan_pic}
 MESSAGE,
         ],
         'pic_perpanjangan' => [
@@ -86,7 +87,7 @@ MESSAGE,
             'required_placeholders' => ['no_tiket', 'deadline', 'tautan_pic'],
             'content' => <<<'MESSAGE'
 [Info] Deadline tiket {no_tiket} ({area_lokasi}) diperpanjang sampai {deadline}.
-Link: {tautan_pic}
+Kirim foto perbaikan: {tautan_pic}
 MESSAGE,
         ],
         'kabag_eskalasi' => [
@@ -188,7 +189,19 @@ MESSAGE,
         return $url;
     }
 
-    public static function kirim(?Temuan $t, ?string $nomor, string $jenis, string $isi, ?string $media = null, ?User $pengirim = null): void
+    /** Teks pada tombol aksi yang menggantikan tautan di pesan ke PIC. */
+    public const LABEL_TOMBOL_PERBAIKI = 'Perbaiki';
+
+    /**
+     * Kirim notifikasi ke PIC: tautan upload bukti tampil sebagai tombol "Perbaiki".
+     * Tautan tetap ada di isi pesan sebagai cadangan bila gateway tidak mendukung tombol.
+     */
+    protected static function kirimKePic(Temuan $t, Pic $pic, string $jenis, string $isi, ?string $media = null): void
+    {
+        self::kirim($t, $pic->no_wa, $jenis, $isi, $media, $t->mandor, self::LABEL_TOMBOL_PERBAIKI, $t->picUrl());
+    }
+
+    public static function kirim(?Temuan $t, ?string $nomor, string $jenis, string $isi, ?string $media = null, ?User $pengirim = null, ?string $tombolLabel = null, ?string $tombolUrl = null): void
     {
         if (! $nomor) {
             return;
@@ -199,6 +212,8 @@ MESSAGE,
             'jenis' => $jenis,
             'isi' => $isi,
             'media_url' => $media,
+            'tombol_label' => $tombolUrl ? ($tombolLabel ?: self::LABEL_TOMBOL_PERBAIKI) : null,
+            'tombol_url' => $tombolUrl,
             'pengirim_user_id' => $pengirim?->id,
             'status' => 'antri',
         ]);
@@ -229,7 +244,7 @@ MESSAGE,
             'tautan_pic' => $t->picUrl(),
         ]);
         foreach ($t->pics as $pic) {
-            self::kirim($t, $pic->no_wa, 'awal', $isi, self::media($t), $t->mandor);
+            self::kirimKePic($t, $pic, 'awal', $isi, self::media($t));
         }
 
         return $t->pics->count();
@@ -247,7 +262,7 @@ MESSAGE,
             'tautan_pic' => $t->picUrl(),
         ]);
         foreach ($t->pics as $pic) {
-            self::kirim($t, $pic->no_wa, "reminder{$no}", $isi, null, $t->mandor);
+            self::kirimKePic($t, $pic, "reminder{$no}", $isi);
         }
     }
 
@@ -279,7 +294,7 @@ MESSAGE,
                     'area_lokasi' => $t->areaLabel(),
                     'tautan_pic' => $t->picUrl(),
                 ]);
-                self::kirim($t, $pic->no_wa, 'eskalasi_pic', $isiPic, null, $t->mandor);
+                self::kirimKePic($t, $pic, 'eskalasi_pic', $isiPic);
             }
         }
         // Temuan berat: K3 ikut ditembuskan
@@ -302,7 +317,7 @@ MESSAGE,
             'tautan_pic' => $t->picUrl(),
         ]);
         foreach ($t->pics as $pic) {
-            self::kirim($t, $pic->no_wa, 'revisi', $isi, null, $t->mandor);
+            self::kirimKePic($t, $pic, 'revisi', $isi);
         }
     }
 
@@ -316,7 +331,7 @@ MESSAGE,
             'tautan_pic' => $t->picUrl(),
         ]);
         foreach ($t->pics as $pic) {
-            self::kirim($t, $pic->no_wa, 'perintah_kabag', $isi, null, $t->mandor);
+            self::kirimKePic($t, $pic, 'perintah_kabag', $isi);
         }
     }
 
@@ -330,7 +345,7 @@ MESSAGE,
             'tautan_pic' => $t->picUrl(),
         ]);
         foreach ($t->pics as $pic) {
-            self::kirim($t, $pic->no_wa, 'perpanjangan', $isi, null, $t->mandor);
+            self::kirimKePic($t, $pic, 'perpanjangan', $isi);
         }
     }
 
