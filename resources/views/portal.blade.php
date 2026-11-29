@@ -6,7 +6,7 @@
     <div class="flex min-h-[calc(100dvh-12rem)] items-center justify-center py-6">
         <section class="relative w-full max-w-md overflow-hidden rounded-2xl border border-line bg-white shadow-[0_24px_60px_-32px_rgba(18,106,49,0.38)]"
                  style="border-radius:28px;">
-
+                 
             {{-- Header --}}
             <div class="relative px-6 pb-7 pt-9 text-center sm:px-8"
                  style="background:linear-gradient(to bottom, rgba(18,106,49,0.08), rgba(255,255,255,0) 90%);">
