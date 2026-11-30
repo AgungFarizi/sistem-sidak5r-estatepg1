@@ -23,7 +23,7 @@ class PenilaianTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected User $gyak, $riji, $daffa, $admin, $kabag, $manajemen;
+    protected User $gyak, $riji, $daffa, $admin, $kabag;
     protected Area $mixer, $workshop, $dipping;
 
     protected function setUp(): void
@@ -35,7 +35,7 @@ class PenilaianTest extends TestCase
         Http::fake();
         config(['sidak.wa.driver' => 'log']);
         Carbon::setTestNow(Carbon::parse('2026-11-23 10:00:00', 'Asia/Jakarta'));
-        foreach (['gyak', 'riji', 'daffa', 'admin', 'kabag', 'manajemen'] as $n) {
+        foreach (['gyak', 'riji', 'daffa', 'admin', 'kabag'] as $n) {
             $this->$n = User::where('username', $n)->first();
         }
         $this->mixer = Area::where('nama', 'Mixer')->first();
@@ -168,7 +168,7 @@ class PenilaianTest extends TestCase
     {
         $l = $this->lok($this->mixer, 'Kijung')->id;
         $foto = fn () => UploadedFile::fake()->image('a.jpg');
-        foreach ([$this->admin, $this->kabag, $this->manajemen] as $u) {
+        foreach ([$this->admin, $this->kabag] as $u) {
             $this->actingAs($u)->get('/penilaian/buat')->assertForbidden();
             $this->actingAs($u)->post('/penilaian', ['nilai' => [$l => 4]])->assertForbidden();
             $this->actingAs($u)->get('/temuan/buat')->assertForbidden();
@@ -274,7 +274,7 @@ class PenilaianTest extends TestCase
         $this->actingAs($this->gyak)->get('/penilaian')->assertOk()->assertSee('Catatan rahasia Mixer')->assertDontSee('Catatan Workshop');
         // mandor tidak bisa memperluas lewat parameter
         $this->actingAs($this->riji)->get('/penilaian?area_id=' . $this->mixer->id)->assertOk()->assertDontSee('Catatan rahasia Mixer');
-        foreach ([$this->admin, $this->kabag, $this->manajemen] as $u) {
+        foreach ([$this->admin, $this->kabag] as $u) {
             $this->actingAs($u)->get('/penilaian')->assertOk()->assertSee('Catatan rahasia Mixer')->assertSee('Catatan Workshop')->assertSee('Dipping');
             $this->actingAs($u)->get('/penilaian?area_id=' . $this->workshop->id)->assertOk()->assertSee('Catatan Workshop')->assertDontSee('Catatan rahasia Mixer');
             $this->actingAs($u)->get('/dashboard')->assertOk()->assertSee('Nilai 5R per area');

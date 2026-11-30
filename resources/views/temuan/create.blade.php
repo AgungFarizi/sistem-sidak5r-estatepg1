@@ -135,12 +135,21 @@
 <a href="{{ route('temuan.index') }}" class="tb-back">{!! $i('back') !!} Kembali</a>
 
 <header class="tb-hero">
-    <span class="ic">{!! $i('note') !!}</span>
+    <span class="ic" style="background: #dc2626; color: #ffffff;">
+        {!! $i('note') !!}
+    </span>
+
     <div style="min-width:0">
         <h1>Buat Temuan Baru</h1>
         <p>Isi temuan sidak. Setelah disimpan, WhatsApp otomatis dikirim ke PIC area.</p>
     </div>
-    <div class="tb-prog" aria-live="polite"><b id="tb-prog-teks">0 dari 5 langkah</b><div class="tb-bar"><i id="tb-prog-bar"></i></div></div>
+
+    <div class="tb-prog" aria-live="polite">
+        <b id="tb-prog-teks">0 dari 5 langkah</b>
+        <div class="tb-bar">
+            <i id="tb-prog-bar"></i>
+        </div>
+    </div>
 </header>
 
 <form method="POST" action="{{ route('temuan.store') }}" enctype="multipart/form-data" class="tb-form" id="tb-form">
@@ -240,7 +249,7 @@
             <p class="tb-note">{!! $i('bell') !!}<span>Setelah disimpan, WhatsApp otomatis dikirim ke PIC area dan batas waktu perbaikan mulai dihitung.</span></p>
         </div>
         <div class="tb-actions">
-            <button class="btn-primary tb-submit">{!! $i('send') !!} Simpan &amp; kirim ke PIC</button>
+            <button class="btn-primary bg-blue-600 hover:bg-blue-700 text-white px-5">{!! $i('send') !!} Simpan &amp; kirim ke PIC</button>
         </div>
     </aside>
 </form>

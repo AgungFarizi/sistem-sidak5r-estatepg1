@@ -15,7 +15,6 @@ class User extends Authenticatable
         'admin' => 'Admin / K3',
         'mandor' => 'Mandor',
         'kabag' => 'Kabag',
-        'manajemen' => 'Manajemen',
     ];
 
     protected $guarded = [];

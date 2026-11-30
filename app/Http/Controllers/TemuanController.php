@@ -120,7 +120,7 @@ class TemuanController extends Controller
     public function store(Request $r)
     {
         $u = $r->user();
-        // Hanya mandor yang melakukan sidak/temuan. Admin, Kabag, dan Manajemen tidak boleh.
+        // Hanya mandor yang melakukan sidak/temuan. Admin dan Kabag tidak boleh.
         abort_unless($u->role === 'mandor', 403, 'Hanya mandor yang dapat menambah temuan.');
         if ($u->role === 'mandor') {
             abort_unless($u->area_id, 403, 'Akun mandor Anda belum memiliki area. Hubungi Admin.');

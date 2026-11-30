@@ -112,7 +112,7 @@ class MandorAreaTest extends TestCase
         $this->actingAs($this->riji)->get('/dashboard')->assertOk()->assertSee('Mandor · Workshop');
         $skor = $this->actingAs($this->riji)->get('/penilaian')->assertOk();
         $skor->assertSee('Workshop')->assertDontSee('Mixer')->assertDontSee('Dipping');
-        // admin dan manajemen tetap melihat semua
+        // admin tetap melihat semua
         $this->actingAs($this->admin)->get('/temuan')->assertSee($tMixer->no_tiket)->assertSee($tWork->no_tiket);
         $this->actingAs($this->admin)->get('/penilaian')->assertSee('Mixer')->assertSee('Dipping');
     }
@@ -158,7 +158,7 @@ class MandorAreaTest extends TestCase
         // memindahkan mandor ke area lain, dan mengubah perannya menghapus area
         $a->post("/admin/master/users/{$baru->id}", ['name' => 'Mandor Baru', 'username' => 'baru', 'role' => 'mandor', 'area_id' => $this->workshop->id, 'is_active' => 1])->assertSessionHasNoErrors();
         $this->assertSame($this->workshop->id, $baru->fresh()->area_id);
-        $a->post("/admin/master/users/{$baru->id}", ['name' => 'Mandor Baru', 'username' => 'baru', 'role' => 'manajemen', 'is_active' => 1])->assertSessionHasNoErrors();
+        $a->post("/admin/master/users/{$baru->id}", ['name' => 'Mandor Baru', 'username' => 'baru', 'role' => 'kabag', 'is_active' => 1])->assertSessionHasNoErrors();
         $this->assertNull($baru->fresh()->area_id);
 
         // daftar pengguna menampilkan kolom area

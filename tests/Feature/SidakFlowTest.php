@@ -4,8 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Area;
 use App\Models\Foto;
-use App\Models\HariLibur;
-use App\Models\JadwalKerja;
 use App\Models\Kategori;
 use App\Models\Lokasi;
 use App\Models\NotifikasiLog;
@@ -13,7 +11,6 @@ use App\Models\Perpanjangan;
 use App\Models\Pic;
 use App\Models\Temuan;
 use App\Models\User;
-use App\Services\WorkTime;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -26,7 +23,7 @@ class SidakFlowTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected User $gyak, $kabag, $admin, $manajemen;
+    protected User $gyak, $kabag, $admin;
     protected Area $mixer;
 
     protected function setUp(): void
@@ -43,7 +40,6 @@ class SidakFlowTest extends TestCase
         $this->gyak->update(['wa_token' => 'TOKEN-GYAK']);
         $this->kabag = User::where('username', 'kabag')->first();
         $this->admin = User::where('username', 'admin')->first();
-        $this->manajemen = User::where('username', 'manajemen')->first();
         $this->mixer = Area::where('nama', 'Mixer')->first();
     }
 
@@ -80,7 +76,7 @@ class SidakFlowTest extends TestCase
         auth()->logout();
         $this->get('/masuk')->assertOk()->assertSee('Sidak Internal 5R');
 
-        foreach (['admin', 'kabag', 'gyak', 'manajemen'] as $u) {
+        foreach (['admin', 'kabag', 'gyak'] as $u) {
             $user = User::where('username', $u)->first();
             foreach (['/dashboard', '/temuan', '/penilaian', '/profil'] as $url) {
                 $this->actingAs($user)->get($url)->assertOk();
@@ -93,15 +89,14 @@ class SidakFlowTest extends TestCase
         $this->actingAs($this->gyak)->get('/admin/pengaturan')->assertForbidden();
         $this->actingAs($this->gyak)->get('/admin/master/users')->assertForbidden();
         $this->actingAs($this->kabag)->get('/admin/perpanjangan')->assertForbidden();
-        $this->actingAs($this->manajemen)->get('/temuan/buat')->assertForbidden();
         $this->actingAs($this->admin)->get('/temuan/buat')->assertForbidden(); // admin tidak boleh sidak/menambah temuan
-        $this->actingAs($this->manajemen)->post('/temuan', [])->assertForbidden();
+        $this->actingAs($this->admin)->post('/temuan', [])->assertForbidden();
         $this->actingAs($this->admin)->get('/admin/pengaturan')->assertOk();
     }
 
     public function test_halaman_admin_tampil(): void
     {
-        foreach (['areas', 'pics', 'users', 'libur'] as $e) {
+        foreach (['areas', 'pics', 'users'] as $e) {
             $this->actingAs($this->admin)->get("/admin/master/$e")->assertOk();
             $this->actingAs($this->admin)->get("/admin/master/$e?edit=1")->assertOk();
         }
@@ -116,7 +111,7 @@ class SidakFlowTest extends TestCase
         $this->assertSame('dikirim_ke_pic', $t->status);
         $this->assertMatchesRegularExpression('/^5R-2026-0001$/', $t->no_tiket);
         $this->assertCount(2, $t->pics);
-        $this->assertSame('2026-11-24 09:00', $t->deadline_terbaru->format('Y-m-d H:i')); // 8 jam kerja dari Senin 10:00
+        $this->assertSame('2026-11-25 10:00', $t->deadline_terbaru->format('Y-m-d H:i')); // Sedang: 48 jam kalender dari Senin 10:00
 
         // Satu pesan per PIC: foto + teks + tombol "Perbaiki" dalam request yang sama
         Http::assertSentCount(2);
@@ -144,7 +139,7 @@ class SidakFlowTest extends TestCase
         Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(['api.fonnte.com/*' => Http::response(['status' => true], 200)]);
 
-        Carbon::setTestNow(Carbon::parse('2026-11-23 14:00', config('app.timezone')));
+        Carbon::setTestNow(Carbon::parse('2026-11-24 10:00', config('app.timezone'))); // 50% dari 48 jam
         $this->artisan('sidak:proses')->assertSuccessful();
 
         Http::assertSent(function (Request $r) use ($t) {
@@ -284,8 +279,8 @@ class SidakFlowTest extends TestCase
         $t = $this->buat();
         Http::fake(['api.fonnte.com/*' => Http::response(['status' => true], 200)]); // reset hitungan
 
-        // Senin 14:00 -> 50% waktu kerja (4 dari 8 jam) -> reminder 1
-        Carbon::setTestNow(Carbon::parse('2026-11-23 14:00', config('app.timezone')));
+        // Selasa 10:00 -> 50% waktu berjalan (24 dari 48 jam) -> reminder 1
+        Carbon::setTestNow(Carbon::parse('2026-11-24 10:00', config('app.timezone')));
         $this->artisan('sidak:proses')->assertSuccessful();
         $t->refresh();
         $this->assertNotNull($t->reminder1_at);
@@ -294,18 +289,14 @@ class SidakFlowTest extends TestCase
         $this->artisan('sidak:proses'); // jangan kirim dua kali
         $this->assertSame(2, $this->kirimanKe('6281200000011') + $this->kirimanKe('6281200000012'));
 
-        // Senin 20:00 (di luar jam kerja) -> tidak ada proses
-        Carbon::setTestNow(Carbon::parse('2026-11-23 20:00', config('app.timezone')));
-        $this->artisan('sidak:proses')->expectsOutputToContain('Di luar jam kerja');
-
-        // Selasa 07:30 -> sisa 90 menit kerja -> reminder 2
-        Carbon::setTestNow(Carbon::parse('2026-11-24 07:30', config('app.timezone')));
+        // Rabu 08:00 -> sisa 2 jam -> reminder 2
+        Carbon::setTestNow(Carbon::parse('2026-11-25 08:00', config('app.timezone')));
         $this->artisan('sidak:proses');
         $this->assertNotNull($t->fresh()->reminder2_at);
         $this->assertSame('dikirim_ke_pic', $t->fresh()->status);
 
-        // Selasa 09:05 -> lewat deadline 09:00 -> eskalasi
-        Carbon::setTestNow(Carbon::parse('2026-11-24 09:05', config('app.timezone')));
+        // Rabu 10:05 -> lewat deadline 10:00 -> eskalasi
+        Carbon::setTestNow(Carbon::parse('2026-11-25 10:05', config('app.timezone')));
         $this->artisan('sidak:proses')->assertSuccessful();
         $t->refresh();
         $this->assertSame('eskalasi_kabag', $t->status);
@@ -321,8 +312,8 @@ class SidakFlowTest extends TestCase
     public function test_temuan_berat_menembuskan_ke_k3(): void
     {
         $t = $this->buat('berat');
-        $this->assertSame('2026-11-23 14:00', $t->deadline_terbaru->format('Y-m-d H:i')); // 4 jam kerja
-        Carbon::setTestNow(Carbon::parse('2026-11-23 14:10', config('app.timezone')));
+        $this->assertSame('2026-11-24 10:00', $t->deadline_terbaru->format('Y-m-d H:i')); // Berat: 24 jam kalender
+        Carbon::setTestNow(Carbon::parse('2026-11-24 10:10', config('app.timezone')));
         $this->artisan('sidak:proses');
         $this->assertSame('eskalasi_kabag', $t->fresh()->status);
         $this->assertSame(1, $this->kirimanKe('6281200000001'), 'K3/Admin ikut ditembuskan');
@@ -415,15 +406,11 @@ class SidakFlowTest extends TestCase
         $this->assertTrue(\Hash::check('rahasia1', $u->fresh()->password), 'password tidak berubah bila dikosongkan');
 
         $a->post('/admin/master/areas', ['nama' => 'Packing', 'kabag_id' => $this->kabag->id, 'pic_ids' => [$pic->id]])->assertSessionHasNoErrors();
-        $a->post('/admin/master/libur', ['tanggal' => '2026-12-25', 'keterangan' => 'Natal'])->assertSessionHasNoErrors();
-        $libur = HariLibur::first();
-        $a->post("/admin/master/libur/{$libur->id}", ['tanggal' => '2026-12-25', 'keterangan' => 'Natal 2026'])->assertSessionHasNoErrors();
 
         $this->buat();
         $a = $this->actingAs($this->admin);
         $a->delete("/admin/master/areas/{$this->mixer->id}")->assertSessionHas('error'); // dipakai temuan
         $a->delete("/admin/master/users/{$this->admin->id}")->assertSessionHas('error'); // diri sendiri
-        $a->delete("/admin/master/libur/{$libur->id}")->assertSessionHas('ok');
         $a->delete("/admin/master/pics/{$pic->id}")->assertSessionHas('ok');
     }
 
@@ -435,29 +422,10 @@ class SidakFlowTest extends TestCase
         $this->assertSame('RAHASIA-TOKEN', $this->gyak->fresh()->wa_token);
         $this->actingAs($this->gyak)->get('/profil')->assertOk()->assertDontSee('RAHASIA-TOKEN');
 
-        $payload = ['deadline_ringan' => 30, 'deadline_sedang' => 10, 'deadline_berat' => 3, 'retensi_foto_jam' => 48,
-            'jadwal' => ['1' => ['1' => ['mulai' => '08:00', 'selesai' => '17:00'], '2' => ['mulai' => '', 'selesai' => '']]]];
+        $payload = ['deadline_ringan' => 30, 'deadline_sedang' => 10, 'deadline_berat' => 3, 'retensi_foto_jam' => 48];
         $this->actingAs($this->admin)->post('/admin/pengaturan', $payload)->assertSessionHasNoErrors();
-        $this->assertSame(1, JadwalKerja::count());
-        $this->actingAs($this->admin)->get('/admin/pengaturan')->assertOk()->assertSee('08:00');
+        $this->actingAs($this->admin)->get('/admin/pengaturan')->assertOk()->assertDontSee('Jam kerja dan shift');
         $this->actingAs($this->admin)->post('/admin/pengaturan', array_merge($payload, ['deadline_ringan' => 'abc']))->assertSessionHasErrors('deadline_ringan');
-    }
-
-    // --------------------------------------------------------------- JAM KERJA
-    public function test_hitung_jam_kerja(): void
-    {
-        $tz = config('app.timezone');
-        $w = fn (string $d) => Carbon::parse($d, $tz);
-        $this->assertSame('2026-11-25 16:00', WorkTime::addMinutes($w('2026-11-23 10:00'), 24 * 60)->format('Y-m-d H:i'));
-        $this->assertSame('2026-11-28 08:00', WorkTime::addMinutes($w('2026-11-27 15:00'), 120)->format('Y-m-d H:i')); // lewat Sabtu
-        $this->assertSame('2026-11-30 07:30', WorkTime::addMinutes($w('2026-11-28 11:00'), 90)->format('Y-m-d H:i')); // Sabtu -> Senin
-        $this->assertSame('2026-11-24 07:30', WorkTime::addMinutes($w('2026-11-23 20:00'), 30)->format('Y-m-d H:i')); // dari malam
-        HariLibur::create(['tanggal' => '2026-11-24', 'keterangan' => 'Libur']);
-        WorkTime::flush();
-        $this->assertSame('2026-11-25 09:00', WorkTime::addMinutes($w('2026-11-23 10:00'), 480)->format('Y-m-d H:i'));
-        $this->assertSame(360, WorkTime::minutesBetween($w('2026-11-23 10:00'), $w('2026-11-25 07:00')));
-        $this->assertFalse(WorkTime::isWorking($w('2026-11-24 10:00')));
-        $this->assertTrue(WorkTime::isWorking($w('2026-11-25 10:00')));
     }
 
     public function test_driver_log_tidak_memanggil_fonnte(): void
@@ -474,7 +442,7 @@ class SidakFlowTest extends TestCase
         $t->perpanjangan()->create(['diajukan_oleh' => $this->kabag->id, 'alasan' => 'x', 'tambahan_jam' => 3]);
         foreach (array_keys(Temuan::STATUS) as $st) {
             $t->update(['status' => $st, 'pernah_eskalasi' => $st === 'eskalasi_kabag']);
-            foreach ([$this->gyak, $this->kabag, $this->admin, $this->manajemen] as $u) {
+            foreach ([$this->gyak, $this->kabag, $this->admin] as $u) {
                 $this->actingAs($u)->get("/temuan/{$t->id}")->assertOk();
                 $this->actingAs($u)->get('/dashboard')->assertOk();
                 $this->actingAs($u)->get('/temuan')->assertOk();

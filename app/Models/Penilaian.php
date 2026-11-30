@@ -18,7 +18,7 @@ class Penilaian extends Model
     public function lokasi() { return $this->belongsTo(Lokasi::class); }
     public function mandor() { return $this->belongsTo(User::class, 'mandor_id'); }
 
-    /** Mandor hanya melihat areanya; Kabag areanya; Admin dan Manajemen semuanya (hanya lihat) */
+    /** Mandor hanya melihat areanya; Kabag areanya; Admin semuanya (hanya lihat) */
     public function scopeVisibleTo(Builder $q, User $u): Builder
     {
         return match ($u->role) {

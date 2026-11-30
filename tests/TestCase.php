@@ -3,7 +3,6 @@
 namespace Tests;
 
 use App\Models\Setting;
-use App\Services\WorkTime;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -12,8 +11,7 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        // Cache statis (jam kerja, hari libur, pengaturan) tidak boleh terbawa antar-uji
-        WorkTime::flush();
+        // Cache statis (pengaturan) tidak boleh terbawa antar-uji
         Setting::flushCache();
     }
 }

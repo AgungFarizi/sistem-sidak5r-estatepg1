@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Area;
-use App\Models\HariLibur;
 use App\Models\Lokasi;
 use App\Models\Pic;
 use App\Models\User;
@@ -12,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/** CRUD data master berbasis konfigurasi: area, PIC, pengguna, hari libur */
+/** CRUD data master berbasis konfigurasi: area, PIC, pengguna */
 class MasterController extends Controller
 {
     protected function defs(): array
@@ -49,7 +48,7 @@ class MasterController extends Controller
                 'fields' => [
                     ['name' => 'name', 'label' => 'Nama lengkap', 'type' => 'text', 'rules' => 'required|string|max:100'],
                     ['name' => 'username', 'label' => 'Username', 'type' => 'text', 'rules' => 'required|alpha_dash|max:50|unique:users,username'],
-                    ['name' => 'role', 'label' => 'Peran', 'type' => 'select', 'rules' => 'required|in:admin,mandor,kabag,manajemen', 'options' => User::ROLES],
+                    ['name' => 'role', 'label' => 'Peran', 'type' => 'select', 'rules' => 'required|in:admin,mandor,kabag', 'options' => User::ROLES],
                     ['name' => 'area_id', 'label' => 'Area (wajib untuk mandor)', 'type' => 'select', 'rules' => 'required_if:role,mandor|nullable|exists:areas,id',
                         'options' => Area::orderBy('nama')->pluck('nama', 'id')->all()],
                     ['name' => 'no_wa', 'label' => 'Nomor WhatsApp', 'type' => 'text', 'rules' => 'nullable|string|max:20'],
@@ -67,15 +66,6 @@ class MasterController extends Controller
                     ['name' => 'nama', 'label' => 'Nama lokasi', 'type' => 'text', 'rules' => 'required|string|max:100'],
                 ],
             ],
-            'libur' => [
-                'title' => 'Hari Libur', 'model' => HariLibur::class, 'with' => [], 'order' => 'tanggal',
-                'hint' => 'Hari libur tidak dihitung dalam deadline, reminder, dan eskalasi.',
-                'cols' => ['tanggal' => 'Tanggal', 'keterangan' => 'Keterangan'],
-                'fields' => [
-                    ['name' => 'tanggal', 'label' => 'Tanggal', 'type' => 'date', 'rules' => 'required|date|unique:hari_libur,tanggal'],
-                    ['name' => 'keterangan', 'label' => 'Keterangan', 'type' => 'text', 'rules' => 'required|string|max:100'],
-                ],
-            ],
         ];
     }
 
@@ -88,7 +78,7 @@ class MasterController extends Controller
     {
         $def = $this->def($entity);
         $model = $def['model'];
-        $rows = $model::with($def['with'])->orderBy($def['order'], $entity === 'libur' ? 'desc' : 'asc')->get();
+        $rows = $model::with($def['with'])->orderBy($def['order'])->get();
         $edit = $r->filled('edit') ? $model::find($r->edit) : null;
         $hapus = $r->filled('delete') ? $model::find($r->input('delete')) : null;
         $tambah = $r->boolean('create');

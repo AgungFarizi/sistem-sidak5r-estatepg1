@@ -9,7 +9,7 @@
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <a href="{{ route('temuan.show', $p->temuan) }}" class="font-semibold text-brand hover:underline">{{ $p->temuan->no_tiket }} · {{ $p->temuan->area->nama }}</a>
-                    <div class="mt-1 text-sm">Diajukan <strong>{{ $p->pengaju->name }}</strong>: tambahan <strong>{{ $p->tambahan_jam }} jam kerja</strong></div>
+                    <div class="mt-1 text-sm">Diajukan <strong>{{ $p->pengaju->name }}</strong>: tambahan <strong>{{ $p->tambahan_jam }} jam</strong></div>
                     <p class="mt-1 text-sm text-muted">{{ $p->alasan }}</p>
                 </div>
                 <span class="text-xs text-muted">{{ $p->created_at->format('d/m/Y H:i') }}</span>

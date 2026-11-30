@@ -9,14 +9,14 @@ use Illuminate\Http\Request;
 
 /**
  * Penilaian 5R manual (nilai 1-5) per lokasi. Hanya mandor yang menilai, dan hanya
- * untuk lokasi di areanya sendiri. Admin, Kabag, dan Manajemen hanya melihat.
+ * untuk lokasi di areanya sendiri. Admin dan Kabag hanya melihat.
  */
 class PenilaianController extends Controller
 {
     public function index(Request $r)
     {
         $u = $r->user();
-        $areaId = in_array($u->role, ['admin', 'manajemen', 'kabag'], true) && $r->filled('area_id') ? (int) $r->area_id : null;
+        $areaId = in_array($u->role, ['admin', 'kabag'], true) && $r->filled('area_id') ? (int) $r->area_id : null;
         $area = NilaiStat::untuk($u, $areaId);
 
         $riwayat = Penilaian::with(['area', 'lokasi', 'mandor'])->visibleTo($u)
@@ -35,7 +35,7 @@ class PenilaianController extends Controller
                 'tetap' => $semuaLokasi->where('arah', 'tetap')->count(),
                 'belum' => $semuaLokasi->where('arah', 'kosong')->count(),
             ],
-            'pilihArea' => in_array($u->role, ['admin', 'manajemen', 'kabag'], true) ? NilaiStat::untuk($u)->pluck('area') : collect(),
+            'pilihArea' => in_array($u->role, ['admin', 'kabag'], true) ? NilaiStat::untuk($u)->pluck('area') : collect(),
             'pilihLokasi' => $semuaLokasi->pluck('lokasi'),
         ]);
     }

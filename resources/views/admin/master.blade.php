@@ -105,7 +105,6 @@
     @php
         $labelHapus = match ($entity) {
             'lokasi' => $hapus->nama.' ('.$hapus->area?->nama.')',
-            'libur' => $hapus->tanggal.' - '.$hapus->keterangan,
             default => data_get($hapus, array_key_first($def['cols'])) ?? $hapus->getKey(),
         };
     @endphp

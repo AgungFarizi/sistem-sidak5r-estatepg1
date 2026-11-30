@@ -60,7 +60,7 @@ class Temuan extends Model
             // Mandor hanya melihat temuan di areanya sendiri (tanpa area = tidak melihat apa pun)
             'mandor' => $u->area_id ? $q->where('area_id', $u->area_id) : $q->whereRaw('1 = 0'),
             'kabag'  => $q->whereHas('area', fn ($a) => $a->where('kabag_id', $u->id)),
-            default  => $q, // admin & manajemen
+            default  => $q, // admin
         };
     }
 

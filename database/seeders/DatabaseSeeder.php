@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Area;
-use App\Models\JadwalKerja;
 use App\Models\Kategori;
 use App\Models\Lokasi;
 use App\Models\Pic;
@@ -22,7 +21,6 @@ class DatabaseSeeder extends Seeder
         );
         $mk('Admin K3', 'admin', 'admin', '081200000001');
         $kabag = $mk('Kabag Produksi', 'kabag', 'kabag', '081200000002');
-        $mk('Manajemen', 'manajemen', 'manajemen');
 
         foreach (['Ringkas', 'Rapi', 'Resik', 'Rawat', 'Rajin'] as $k) {
             Kategori::firstOrCreate(['nama' => $k]);
@@ -61,14 +59,6 @@ class DatabaseSeeder extends Seeder
             if (Setting::find($k) === null) {
                 Setting::put($k, $v);
             }
-        }
-
-        // Jam kerja awal: Senin-Jumat 07:00-16:00, Sabtu 07:00-12:00 (ubah di menu Pengaturan)
-        if (JadwalKerja::count() === 0) {
-            foreach ([1, 2, 3, 4, 5] as $h) {
-                JadwalKerja::create(['hari' => $h, 'shift' => 1, 'mulai' => '07:00', 'selesai' => '16:00']);
-            }
-            JadwalKerja::create(['hari' => 6, 'shift' => 1, 'mulai' => '07:00', 'selesai' => '12:00']);
         }
     }
 }

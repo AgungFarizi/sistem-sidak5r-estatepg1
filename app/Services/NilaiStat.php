@@ -85,7 +85,7 @@ class NilaiStat
         ];
     }
 
-    /** Area yang boleh dilihat pengguna: mandor areanya, kabag areanya, admin & manajemen semuanya */
+    /** Area yang boleh dilihat pengguna: mandor areanya, kabag areanya, admin semuanya */
     public static function untuk(User $u, ?int $areaId = null): Collection
     {
         $q = Area::with('lokasi')->orderBy('nama')->when($areaId, fn ($x) => $x->where('id', $areaId));

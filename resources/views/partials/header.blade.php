@@ -15,7 +15,6 @@
             $nav[] = ['Master Lokasi', ['master.index', 'lokasi'], 'pin', 'master.index'];
             $nav[] = ['Master PIC', ['master.index', 'pics'], 'users', 'master.index'];
             $nav[] = ['Pengguna', ['master.index', 'users'], 'user', 'master.index'];
-            $nav[] = ['Hari Libur', ['master.index', 'libur'], 'calendar', 'master.index'];
             $nav[] = ['Pengaturan', 'pengaturan', 'settings', 'pengaturan'];
         }
     }
