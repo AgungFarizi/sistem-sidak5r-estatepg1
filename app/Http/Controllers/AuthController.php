@@ -45,6 +45,12 @@ class AuthController extends Controller
         }
 
         if ($tujuan === 'portal_sistem') {
+            $portalSistem = config('sidak.portal_sistem_url');
+
+            if (is_string($portalSistem) && $portalSistem !== '' && $portalSistem !== '#') {
+                return redirect()->away($portalSistem);
+            }
+
             return redirect()->route('portal.system');
         }
 

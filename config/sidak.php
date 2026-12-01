@@ -4,6 +4,9 @@ return [
     // Tautan tombol "Portal Utama" di header
     'portal_url' => env('PORTAL_URL', '#'),
 
+    // Tautan tombol "Portal Sistem" di header (kosong atau # = pakai halaman portal internal)
+    'portal_sistem_url' => env('PORTAL_SISTEM_URL', '#'),
+
     'wa' => [
         'driver'         => env('WA_DRIVER', 'log'),   // log = uji coba (tidak mengirim), fonnte = gateway Fonnte
         'fonnte_url'     => env('FONNTE_URL', 'https://api.fonnte.com/send'),

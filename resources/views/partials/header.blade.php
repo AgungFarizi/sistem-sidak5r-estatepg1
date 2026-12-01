@@ -54,7 +54,11 @@
                     <x-icon name="globe" class="h-[18px] w-[18px] text-muted"/>
                     <span class="hidden sm:inline">Portal Utama</span>
                 </a>
-                <a href="{{ route('portal.system') }}" class="btn-pill" title="Portal Sistem">
+                @php
+                    $portalSistem = config('sidak.portal_sistem_url');
+                    $portalSistem = (is_string($portalSistem) && $portalSistem !== '' && $portalSistem !== '#') ? $portalSistem : route('portal.system');
+                @endphp
+                <a href="{{ $portalSistem }}" class="btn-pill" title="Portal Sistem">
                     <x-icon name="home" class="h-[18px] w-[18px] text-muted"/>
                     <span class="hidden sm:inline">Portal Sistem</span>
                 </a>
