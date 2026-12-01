@@ -105,6 +105,14 @@
                                 {{ $label }}
                             </a>
                         @endforeach
+                        @if($u->isRole('mandor'))
+                            {{-- Fitur Eksternal: belum tersedia. Teks "Tahap Pembuatan" muncul saat kursor diarahkan ke tombol --}}
+                            <button type="button" data-eksternal aria-disabled="true" title="Tahap Pembuatan" class="group flex w-full cursor-not-allowed items-center gap-3 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink transition hover:bg-pill focus-visible:bg-pill focus-visible:outline-none">
+                                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg {{ $tint['violet'] }}"><x-icon name="globe" class="h-[18px] w-[18px]"/></span>
+                                <span class="flex-1">Eksternal</span>
+                                <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[info]:opacity-100">Tahap Pembuatan</span>
+                            </button>
+                        @endif
                         <a href="{{ route('profil') }}" class="group mt-1 flex items-center gap-3 rounded-lg border-t border-line px-2.5 py-1.5 pt-2.5 text-sm text-ink hover:bg-pill">
                             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg transition group-hover:scale-105 {{ $tint['green'] }}"><x-icon name="shield" class="h-[18px] w-[18px]"/></span>
                             Profil &amp; WhatsApp
@@ -120,3 +128,21 @@
         </div>
     </div>
 </header>
+
+@if($u && $u->isRole('mandor'))
+    @push('scripts')
+    {{-- Layar sentuh tidak punya hover: ketuk tombol Eksternal menampilkan teks "Tahap Pembuatan" sebentar --}}
+    <script>
+    (() => {
+        const tombol = document.querySelector('[data-eksternal]');
+        if (!tombol) return;
+        let timer;
+        tombol.addEventListener('click', () => {
+            tombol.setAttribute('data-info', '');
+            clearTimeout(timer);
+            timer = setTimeout(() => tombol.removeAttribute('data-info'), 2500);
+        });
+    })();
+    </script>
+    @endpush
+@endif
