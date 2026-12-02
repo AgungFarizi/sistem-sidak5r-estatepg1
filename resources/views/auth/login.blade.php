@@ -58,14 +58,11 @@
         .lg-in.is-err { border-color: #dc2626; }
         .lg-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 9px; background: transparent; color: var(--mut); cursor: pointer; }
         .lg-eye:hover { background: var(--color-pill, #f8faf9); color: var(--ink); }
-        .lg-eye:focus-visible, .lg-btn:focus-visible, .lg-check input:focus-visible { outline: 3px solid rgba(24,131,61,.4); outline-offset: 2px; }
+        .lg-eye:focus-visible, .lg-btn:focus-visible { outline: 3px solid rgba(24,131,61,.4); outline-offset: 2px; }
         .lg-eye svg { width: 19px; height: 19px; }
         .lg-caps { display: none; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--color-accent-ink, #b45309); }
         .lg-caps.on { display: block; }
-        .lg-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 20px; }
-        .lg-check { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; color: var(--mut); cursor: pointer; min-height: 32px; }
-        .lg-check input { width: 18px; height: 18px; accent-color: var(--b); cursor: pointer; }
-        .lg-btn { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 52px; border: 0; border-radius: 12px; cursor: pointer;
+        .lg-btn { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 52px; margin-top: 20px; border: 0; border-radius: 12px; cursor: pointer;
                   font: inherit; font-size: 16px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--b), var(--bd));
                   box-shadow: 0 12px 22px -12px rgba(18,106,49,.8); transition: transform .15s, box-shadow .15s, filter .15s; }
         .lg-btn:hover { transform: translateY(-1px); box-shadow: 0 16px 26px -12px rgba(18,106,49,.85); filter: brightness(1.04); }
@@ -106,10 +103,7 @@
             .lg-in { height: 46px; }
             .lg-eye { width: 36px; height: 36px; }
             .lg-form form > div + div { margin-top: 12px !important; }
-            .lg-row { margin: 12px 0 16px; }
-            .lg-check { gap: 8px; font-size: 13px; }
-            .lg-check input { width: 16px; height: 16px; }
-            .lg-btn { height: 48px; font-size: 15px; }
+            .lg-btn { height: 48px; margin-top: 16px; font-size: 15px; }
             .lg-help { margin-top: 16px; padding-top: 14px; font-size: 12.5px; }
         }
         @media (max-width: 420px) {
@@ -120,7 +114,7 @@
             .lg-form { padding: 20px 18px 22px; }
             .lg-form h2 { font-size: 22px; }
             .lg-sub { margin-bottom: 18px; font-size: 13px; }
-            .lg-row { margin: 10px 0 14px; }
+            .lg-btn { margin-top: 14px; }
         }
         @media (prefers-reduced-motion: reduce) {
             .lg-rise, .lg-alert.err,
@@ -207,11 +201,7 @@
                         <div class="lg-caps" id="lg-caps" role="status">Caps Lock sedang aktif</div>
                     </div>
 
-                    <div class="lg-row lg-rise" style="--d:.26s">
-                        <label class="lg-check"><input type="checkbox" name="remember"> Ingat saya di perangkat ini</label>
-                    </div>
-
-                    <button class="lg-btn lg-rise" style="--d:.3s" id="lg-submit">
+                    <button class="lg-btn lg-rise" style="--d:.26s" id="lg-submit">
                         <span id="lg-label">Masuk</span>
                         <svg id="lg-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </button>
