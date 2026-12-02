@@ -26,6 +26,7 @@ class ProfilController extends Controller
         $u = $r->user();
         $fotoProfilLama = $u->profile_photo_path;
         $fotoProfilBaru = null;
+        $hapusFotoProfil = false;
 
         if ($r->hasFile('profile_photo')) {
             $fotoProfilBaru = $r->file('profile_photo')->store('profile-photos/'.$u->id, 'public');
@@ -36,6 +37,10 @@ class ProfilController extends Controller
             }
 
             $u->profile_photo_path = $fotoProfilBaru;
+        } elseif ($r->boolean('hapus_foto_profil') && $fotoProfilLama) {
+            // Kembali ke ikon default; berkas lama dihapus setelah data tersimpan
+            $u->profile_photo_path = null;
+            $hapusFotoProfil = true;
         }
 
         $u->name = $d['name'];
@@ -51,7 +56,7 @@ class ProfilController extends Controller
         }
         $u->save();
 
-        if ($fotoProfilBaru && $fotoProfilLama) {
+        if (($fotoProfilBaru || $hapusFotoProfil) && $fotoProfilLama) {
             Storage::disk('public')->delete($fotoProfilLama);
         }
 

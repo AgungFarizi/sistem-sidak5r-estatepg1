@@ -428,6 +428,19 @@ class SidakFlowTest extends TestCase
         $this->actingAs($this->admin)->post('/admin/pengaturan', array_merge($payload, ['deadline_ringan' => 'abc']))->assertSessionHasErrors('deadline_ringan');
     }
 
+    public function test_hapus_foto_profil_kembali_ke_default(): void
+    {
+        Storage::fake('public');
+        $path = UploadedFile::fake()->image('profil.jpg')->store('profile-photos/'.$this->gyak->id, 'public');
+        $this->gyak->update(['profile_photo_path' => $path]);
+        Storage::disk('public')->assertExists($path);
+
+        $this->actingAs($this->gyak)->post('/profil', ['name' => 'Gyak', 'no_wa' => '0812777', 'hapus_foto_profil' => 1])->assertSessionHasNoErrors();
+
+        $this->assertNull($this->gyak->fresh()->profile_photo_path);
+        Storage::disk('public')->assertMissing($path);
+    }
+
     public function test_driver_log_tidak_memanggil_fonnte(): void
     {
         config(['sidak.wa.driver' => 'log']);

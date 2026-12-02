@@ -22,6 +22,9 @@
             <input id="profile_photo" data-profile-photo-input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp" class="input">
             <p class="mt-1 text-xs text-muted">Klik foto atau pilih berkas untuk melihat pratinjau sebelum disimpan. Format JPG, PNG, atau WebP; maksimal 2 MB.</p>
             @error('profile_photo')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
+            @if($user->profile_photo_path)
+                <label class="mt-2 flex items-center gap-2 text-xs text-muted"><input type="checkbox" name="hapus_foto_profil" value="1" class="rounded border-line text-brand"> Hapus foto profil (kembali ke ikon default)</label>
+            @endif
         </div>
     </div>
 
