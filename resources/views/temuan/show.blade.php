@@ -97,10 +97,12 @@
 
     /* --- Info --- */
     .dt-info { display: grid; gap: 12px; margin: 22px 0 0; padding: 0; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-    .dt-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .dt-item { display: flex; align-items: flex-start; gap: 12px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .dt-item > div { min-width: 0; flex: 1; }
     .dt-item .ic { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 10px; color: var(--b); background: var(--b50); }
     .dt-item dt { margin: 0; font-size: 11.5px; font-weight: 700; color: var(--mut); }
-    .dt-item dd { margin: 2px 0 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .dt-item dd { margin: 2px 0 0; font-size: 14px; font-weight: 700; overflow-wrap: break-word; }
+    .dt-item dd .badge { margin-top: 2px; max-width: 100%; white-space: normal; text-align: left; line-height: 1.3; }
     .dt-item.warn { border-color: #f3c6c1; background: var(--red50); }
     .dt-item.warn .ic { color: var(--red); background: #fff; }
     .dt-item.warn dd { color: var(--red); }
@@ -204,6 +206,8 @@
         .dt-item { padding: 10px 12px; gap: 10px; }
         .dt-item .ic { width: 30px; height: 30px; }
         .dt-item .ic .dt-i { width: 16px; height: 16px; }
+        .dt-item dd { font-size: 13px; }
+        .dt-item dd .badge { padding: 3px 8px; font-size: 11px; line-height: 1.25; }
         .dt-item.wide { grid-column: 1 / -1; }
         .dt-copy { flex-direction: column; }
     }
