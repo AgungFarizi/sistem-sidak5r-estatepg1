@@ -26,11 +26,16 @@ class PublicTindakLanjutController extends Controller
         abort_unless($t->menungguPic(), 422, 'Temuan ini sudah tidak menerima foto perbaikan.');
 
         $d = $r->validate([
-            'pic_id'  => 'required|in:' . $t->pics->pluck('id')->join(','),
+            'pic_id' => 'required|in:'.$t->pics->pluck('id')->join(','),
             'catatan' => 'nullable|string|max:1000',
-            'fotos'   => 'required|array|min:1|max:5',
+            'fotos' => 'required|array|min:1|max:3',
             'fotos.*' => 'image|max:10240',
-        ], ['pic_id.required' => 'Pilih nama Anda.', 'pic_id.in' => 'Nama PIC tidak valid.', 'fotos.required' => 'Foto perbaikan wajib diisi.']);
+        ], [
+            'pic_id.required' => 'Pilih nama Anda.',
+            'pic_id.in' => 'Nama PIC tidak valid.',
+            'fotos.required' => 'Foto perbaikan wajib diisi.',
+            'fotos.max' => 'Foto perbaikan maksimal 3 gambar.',
+        ]);
 
         $pic = $t->pics->firstWhere('id', (int) $d['pic_id']);
         foreach ($r->file('fotos') as $f) {
@@ -42,6 +47,6 @@ class PublicTindakLanjutController extends Controller
         Notifier::fotoMasuk($t, $pic->nama);
         app(EskalasiTemuan::class)->proses($t, true);
 
-        return back()->with('ok', 'Terima kasih. Foto perbaikan sudah terkirim dan menunggu verifikasi mandor.');
+        return back()->with('ok', 'Terima kasih. Foto perbaikan sudah terkirim dan menunggu verifikasi auditor.');
     }
 }

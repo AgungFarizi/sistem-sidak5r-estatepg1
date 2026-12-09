@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Temuan;
-use App\Services\NilaiStat;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -20,9 +19,6 @@ class DashboardController extends Controller
             ? Temuan::with(['area', 'lokasi'])->where('mandor_id', $u->id)->where('status', 'menunggu_verifikasi')->get()
             : collect();
 
-        // Nilai 5R manual (1-5) per lokasi: mandor melihat areanya, kabag areanya, admin semuanya
-        $nilai = NilaiStat::untuk($u);
-
-        return view('dashboard', compact('hitung', 'overdue', 'recent', 'perluVerifikasi', 'nilai'));
+        return view('dashboard', compact('hitung', 'overdue', 'recent', 'perluVerifikasi'));
     }
 }

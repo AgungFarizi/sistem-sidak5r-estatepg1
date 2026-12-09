@@ -62,6 +62,7 @@ class TemuanController extends Controller
             'tanggal' => ['nullable', 'date_format:Y-m-d'],
             'bulan' => ['nullable', 'integer', 'between:1,12'],
             'tahun' => ['nullable', 'integer', 'between:2000,2100'],
+            'klasifikasi' => ['nullable', 'in:internal,eksternal'],
         ]);
 
         $query = Temuan::with([
@@ -78,6 +79,10 @@ class TemuanController extends Controller
 
         if (! empty($filter['tahun'])) {
             $query->whereYear('tanggal_temuan', $filter['tahun']);
+        }
+
+        if (! empty($filter['klasifikasi'])) {
+            $query->where('eksternal', $filter['klasifikasi'] === 'eksternal');
         }
 
         $cetakSemua = $r->boolean('cetak');
@@ -100,8 +105,8 @@ class TemuanController extends Controller
     public function create(Request $r)
     {
         $u = $r->user();
-        abort_unless($u->role === 'mandor', 403, 'Hanya mandor yang dapat menambah temuan.');
-        abort_unless($u->area_id, 403, 'Akun mandor Anda belum memiliki area. Hubungi Admin.');
+        abort_unless($u->role === 'mandor', 403, 'Hanya auditor yang dapat menambah temuan.');
+        abort_unless($u->area_id, 403, 'Akun auditor Anda belum memiliki area. Hubungi Admin.');
 
         return view('temuan.create', [
             'areas' => $this->areaUntuk($u, true),
@@ -121,9 +126,9 @@ class TemuanController extends Controller
     {
         $u = $r->user();
         // Hanya mandor yang melakukan sidak/temuan. Admin dan Kabag tidak boleh.
-        abort_unless($u->role === 'mandor', 403, 'Hanya mandor yang dapat menambah temuan.');
+        abort_unless($u->role === 'mandor', 403, 'Hanya auditor yang dapat menambah temuan.');
         if ($u->role === 'mandor') {
-            abort_unless($u->area_id, 403, 'Akun mandor Anda belum memiliki area. Hubungi Admin.');
+            abort_unless($u->area_id, 403, 'Akun auditor Anda belum memiliki area. Hubungi Admin.');
             abort_if($r->filled('area_id') && (int) $r->input('area_id') !== (int) $u->area_id, 403, 'Anda hanya dapat membuat temuan di area Anda sendiri.');
             $r->merge(['area_id' => $u->area_id]);
         }
@@ -132,9 +137,10 @@ class TemuanController extends Controller
             'area_id' => 'required|exists:areas,id',
             'lokasi_id' => ['required', Rule::exists('lokasi', 'id')->where('area_id', $r->input('area_id'))],
             'kategori_id' => 'required|exists:kategori_5r,id',
+            'eksternal' => ['sometimes', 'boolean'],
             'severity' => 'required|in:ringan,sedang,berat',
             'deskripsi' => 'required|string|max:2000',
-            'fotos' => 'required|array|min:1|max:5',
+            'fotos' => 'required|array|min:1|max:3',
             'fotos.*' => 'image|max:10240',
         ], [
             'lokasi_id.required' => 'Lokasi wajib dipilih.',
@@ -155,6 +161,7 @@ class TemuanController extends Controller
                 'area_id' => $area->id,
                 'lokasi_id' => $d['lokasi_id'],
                 'kategori_id' => $d['kategori_id'],
+                'eksternal' => $d['eksternal'] ?? false,
                 'deskripsi' => $d['deskripsi'],
                 'severity' => $d['severity'],
                 'status' => 'open',
@@ -190,7 +197,7 @@ class TemuanController extends Controller
         abort_unless(Temuan::visibleTo($u)->whereKey($temuan->id)->exists(), 403);
 
         $temuan->load(['area.kabag', 'lokasi', 'kategori', 'mandor', 'penutup', 'pics', 'fotoSebelum', 'fotoSesudah',
-            'tindakLanjut.pic', 'tindakLanjut.user', 'perpanjangan.pengaju', 'logs.user']);
+            'tindakLanjut.pic', 'tindakLanjut.user', 'logs.user']);
 
         return view('temuan.show', [
             'temuan' => $temuan,
@@ -203,7 +210,7 @@ class TemuanController extends Controller
     public function verifikasi(Request $r, Temuan $temuan)
     {
         $u = $r->user();
-        abort_unless($temuan->mandor_id === $u->id, 403, 'Hanya mandor pelapor yang dapat memverifikasi dan menutup temuan.');
+        abort_unless($temuan->mandor_id === $u->id, 403, 'Hanya auditor pelapor yang dapat memverifikasi dan menutup temuan.');
         abort_unless($temuan->status === 'menunggu_verifikasi', 422, 'Temuan tidak sedang menunggu verifikasi.');
 
         $d = $r->validate([
@@ -215,9 +222,9 @@ class TemuanController extends Controller
         $tl?->update(['hasil_verifikasi' => $d['hasil'], 'catatan_verifikasi' => $d['catatan'] ?? null, 'verifikator_id' => $u->id, 'verified_at' => now()]);
 
         if ($d['hasil'] === 'setuju') {
-            $retensi = (int) Setting::get('retensi_foto_jam', config('sidak.retensi_foto_jam'));
+            $retensiBulan = (int) Setting::get('retensi_foto_bulan', config('sidak.retensi_foto_bulan'));
             $temuan->update(['status' => 'closed', 'ditutup_oleh' => $u->id, 'ditutup_at' => now()]);
-            $temuan->foto()->update(['hapus_pada' => now()->addHours($retensi)]);
+            $temuan->foto()->update(['hapus_pada' => now()->addMonthsNoOverflow($retensiBulan)]);
             $temuan->log('closed', 'Diverifikasi dan ditutup oleh '.$u->name, $u->id);
 
             return back()->with('ok', 'Temuan ditutup (Closed).');

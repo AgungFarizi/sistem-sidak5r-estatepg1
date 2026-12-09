@@ -5,7 +5,6 @@
     $u = auth()->user();
     $pelapor = $temuan->mandor_id === $u->id;
     $kabagArea = $u->role === 'kabag' && $temuan->area->kabag_id === $u->id;
-    $pending = $temuan->perpanjangan->firstWhere('status', 'menunggu');
 
     // ---- Turunan tampilan saja (tidak mengubah alur) ----
     $status = $temuan->status;
@@ -263,6 +262,7 @@
                 <dd>{{ $temuan->deadline_terbaru->format('d/m/Y H:i') }}@if($temuan->deadline_terbaru->ne($temuan->deadline_awal)) <small>awal {{ $temuan->deadline_awal->format('d/m H:i') }}</small>@endif @if($telat)<small>Sudah melewati deadline</small>@endif</dd></div>
         </div>
         <div class="dt-item"><span class="ic">{!! $i('pin') !!}</span><div><dt>Area / lokasi</dt><dd>{{ $temuan->area->nama }} / {{ $temuan->lokasi?->nama ?? '-' }}</dd></div></div>
+        <div class="dt-item"><span class="ic">{!! $i('note') !!}</span><div><dt>Klasifikasi</dt><dd>{{ $temuan->eksternal ? 'Eksternal' : 'Internal' }}</dd></div></div>
         <div class="dt-item"><span class="ic">{!! $i('user') !!}</span><div><dt>Pelapor</dt><dd>{{ $temuan->mandor->name }}</dd></div></div>
         <div class="dt-item"><span class="ic">{!! $i('cal') !!}</span><div><dt>Tanggal temuan</dt><dd>{{ $temuan->tanggal_temuan->format('d/m/Y H:i') }}</dd></div></div>
         <div class="dt-item"><span class="ic">{!! $i('shield') !!}</span><div><dt>Tingkat keparahan</dt><dd><span class="badge {{ $temuan->severityClass() }}">{{ $temuan->severityLabel() }}</span></dd></div></div>
@@ -366,19 +366,6 @@
                 </form>
             </details>
 
-            <details class="dt-acc"><summary><span class="ic">{!! $i('clock') !!}</span> Ajukan perpanjangan deadline <span class="ch">{!! $i('chev') !!}</span></summary>
-                @if($pending)
-                    <p class="mid">Pengajuan {{ $pending->tambahan_jam }} jam kerja sedang menunggu persetujuan K3.</p>
-                @else
-                <form method="POST" action="{{ route('kabag.perpanjangan', $temuan) }}">@csrf
-                    <p class="tip">Kabag tidak dapat memperpanjang sendiri. K3 yang menyetujui.</p>
-                    <input type="number" name="tambahan_jam" min="1" max="72" class="input" placeholder="Tambahan (jam kerja)" required>
-                    <textarea name="alasan" rows="2" class="input" placeholder="Alasan (wajib)" required></textarea>
-                    <button class="btn-primary w-full" style="width:100%">Kirim pengajuan ke K3</button>
-                </form>
-                @endif
-            </details>
-
             <details class="dt-acc"><summary><span class="ic">{!! $i('upload') !!}</span> Unggah foto perbaikan sendiri <span class="ch">{!! $i('chev') !!}</span></summary>
                 <form method="POST" action="{{ route('kabag.upload', $temuan) }}" enctype="multipart/form-data">@csrf
                     @include('partials.foto-input', ['max' => 5])
@@ -388,16 +375,6 @@
             </details>
         </div>
     </section>
-    @elseif($kabagArea && $pending)
-        <section class="dt-card"><div class="dt-wait">{!! $i('clock') !!}<span>Pengajuan perpanjangan {{ $pending->tambahan_jam }} jam kerja menunggu persetujuan K3.</span></div></section>
-    @endif
-
-    @if($pending && $u->role === 'admin')
-        <section class="dt-card dt-act">
-            <h2 class="dt-h"><span class="ic">{!! $i('clock') !!}</span> Ada pengajuan perpanjangan</h2>
-            <p class="sub" style="margin-top:0">{{ $pending->pengaju->name }}: +{{ $pending->tambahan_jam }} jam kerja. {{ $pending->alasan }}</p>
-            <a href="{{ route('perpanjangan.index') }}" class="btn-outline w-full" style="width:100%">Buka halaman persetujuan</a>
-        </section>
     @endif
 </div>
 

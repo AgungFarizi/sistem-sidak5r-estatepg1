@@ -26,9 +26,9 @@ class DatabaseSeeder extends Seeder
             Kategori::firstOrCreate(['nama' => $k]);
         }
 
-        // Satu Kabag membawahi tiga area
+        // Satu Kabag membawahi seluruh area audit
         $areas = [];
-        foreach (['Mixer', 'Workshop', 'Dipping'] as $nama) {
+        foreach (['Mixer', 'Workshop', 'Dipping', 'Office', 'Field Support'] as $nama) {
             $areas[$nama] = Area::firstOrCreate(['nama' => $nama], ['kabag_id' => $kabag->id]);
         }
 
@@ -54,7 +54,7 @@ class DatabaseSeeder extends Seeder
         $areas['Dipping']->pics()->syncWithoutDetaching([$pic4->id]);
 
         // Pengaturan awal (deadline memakai jam kalender / 24 jam per hari)
-        foreach (['deadline_ringan' => 72, 'deadline_sedang' => 48, 'deadline_berat' => 24, 'retensi_foto_jam' => 72,
+        foreach (['deadline_ringan' => 72, 'deadline_sedang' => 48, 'deadline_berat' => 24, 'retensi_foto_bulan' => 3,
             'skor_ringan' => 1, 'skor_sedang' => 3, 'skor_berat' => 5, 'skor_telat' => 2] as $k => $v) {
             if (Setting::find($k) === null) {
                 Setting::put($k, $v);

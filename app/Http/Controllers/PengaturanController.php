@@ -15,14 +15,14 @@ class PengaturanController extends Controller
         'deadline_ringan' => ['Deadline temuan Ringan (jam kalender)', 72],
         'deadline_sedang' => ['Deadline temuan Sedang (jam kalender)', 48],
         'deadline_berat' => ['Deadline temuan Berat / risiko K3 (jam kalender)', 24],
-        'retensi_foto_jam' => ['Masa simpan foto setelah Closed (jam)', 72],
+        'retensi_foto_bulan' => ['Masa simpan foto setelah Closed (bulan)', 3],
     ];
 
     public function edit(): View
     {
         $nilai = [];
         foreach (self::FIELDS as $k => [$label, $default]) {
-            $nilai[$k] = Setting::get($k, $k === 'retensi_foto_jam' ? config('sidak.retensi_foto_jam') : $default);
+            $nilai[$k] = Setting::get($k, $k === 'retensi_foto_bulan' ? config('sidak.retensi_foto_bulan') : $default);
         }
 
         return view('admin.pengaturan', [
@@ -36,7 +36,9 @@ class PengaturanController extends Controller
     {
         $rules = [];
         foreach (self::FIELDS as $k => $v) {
-            $rules[$k] = 'required|numeric|min:0|max:10000';
+            $rules[$k] = $k === 'retensi_foto_bulan'
+                ? 'required|integer|min:1|max:36'
+                : 'required|numeric|min:0|max:10000';
         }
         $messageTemplates = Notifier::editableTemplates();
         foreach ($messageTemplates as $key => $template) {

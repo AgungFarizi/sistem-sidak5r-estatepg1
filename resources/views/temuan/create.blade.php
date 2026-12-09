@@ -78,6 +78,11 @@
     .tb-opt:has(input:checked) .dot { background: var(--b); border-color: var(--b); }
     .tb-opt:has(input:checked) .dot .tb-i { opacity: 1; }
     .tb-opt:has(input:focus-visible) { outline: 3px solid rgba(24,131,61,.4); outline-offset: 2px; }
+    .tb-opt.tb-eksternal { border-color: #f2c46d; background: #fffbeb; }
+    .tb-opt.tb-eksternal .dot { border-color: #d97706; }
+    .tb-opt.tb-eksternal small { color: #8a4b00; }
+    .tb-opt.tb-eksternal:has(input:checked) { border-color: #7c3aed; background: #f5f3ff; box-shadow: 0 0 0 3px rgba(124,58,237,.14); }
+    .tb-opt.tb-eksternal:has(input:checked) .dot { border-color: #7c3aed; background: #7c3aed; }
     .tb-opt .pin { color: var(--mut); width: 16px; height: 16px; }
     .tb-opt small { display: block; margin-top: 1px; font-size: 12px; font-weight: 500; line-height: 1.35; color: var(--mut); }
     .tb-opt.sev { align-items: flex-start; border-left-width: 6px; }
@@ -174,6 +179,11 @@
                     </select>
                     @endif
                     <p class="tb-pic" id="info-pic"></p>
+                    <label class="tb-opt tb-eksternal mt-3">
+                        <input type="checkbox" name="eksternal" value="1" @checked(old('eksternal'))>
+                        <span class="dot">{!! $i('check') !!}</span>
+                        <span>Temuan Eksternal<small>Tidak dicentang berarti Internal</small></span>
+                    </label>
                 </div>
                 <div>
                     <span class="tb-sub" id="lbl-kategori">Kategori 5R</span>
@@ -226,12 +236,13 @@
 
         {{-- 5. Foto --}}
         <section class="tb-card" data-langkah="foto">
-            <h2 class="tb-h"><span class="tb-n">5</span> Foto temuan <small>maks. 5 foto</small></h2>
+            <h2 class="tb-h"><span class="tb-n">5</span> Foto temuan <small>maks. 3 foto</small></h2>
             <ul class="tb-tips">
                 <li>{!! $i('camera') !!} Foto dari dekat dan dari jauh</li>
                 <li>{!! $i('check') !!} Pastikan objek terlihat jelas</li>
+                <li>{!! $i('layers') !!} Beberapa foto dikirim satu per satu setelah laporan</li>
             </ul>
-            @include('partials.foto-input', ['max' => 5])
+            @include('partials.foto-input', ['max' => 3])
         </section>
     </div>
 

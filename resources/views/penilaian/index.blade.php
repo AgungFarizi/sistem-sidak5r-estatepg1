@@ -6,7 +6,7 @@
     $mandor = $u->isRole('mandor');
 @endphp
 
-<x-page-heading title="Nilai 5R" subtitle="Evaluasi kondisi area kerja berdasarkan penilaian mandor dengan skala 1–5 serta analisis perkembangan nilai dibandingkan dengan hasil evaluasi sebelumnya.">
+<x-page-heading title="Nilai 5R" subtitle="Evaluasi kondisi area kerja berdasarkan penilaian auditor dengan skala 1–5 serta analisis perkembangan nilai dibandingkan dengan hasil evaluasi sebelumnya.">
     @if($mandor)<a href="{{ route('penilaian.create') }}" class="btn-accent"><x-icon name="star"/> Beri nilai 5R</a>@endif
 </x-page-heading>
 

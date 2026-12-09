@@ -43,13 +43,13 @@ class MasterController extends Controller
             ],
             'users' => [
                 'title' => 'Pengguna', 'model' => User::class, 'with' => ['area'], 'order' => 'name',
-                'hint' => 'Mandor wajib dipasangkan dengan satu area dan hanya dapat membuat serta melihat temuan di areanya. Nomor WA Kabag dipakai untuk eskalasi, nomor WA K3 untuk tembusan temuan berat, nomor WA mandor untuk info foto perbaikan.',
+                'hint' => 'Auditor wajib dipasangkan dengan satu area dan hanya dapat membuat serta melihat temuan di areanya. Nomor WA Kabag dipakai untuk eskalasi, nomor WA K3 untuk tembusan temuan berat, nomor WA auditor untuk info foto perbaikan.',
                 'cols' => ['name' => 'Nama', 'username' => 'Username', 'role_label' => 'Peran', 'area.nama' => 'Area', 'no_wa' => 'No. WA', 'is_active' => 'Aktif'],
                 'fields' => [
                     ['name' => 'name', 'label' => 'Nama lengkap', 'type' => 'text', 'rules' => 'required|string|max:100'],
                     ['name' => 'username', 'label' => 'Username', 'type' => 'text', 'rules' => 'required|alpha_dash|max:50|unique:users,username'],
                     ['name' => 'role', 'label' => 'Peran', 'type' => 'select', 'rules' => 'required|in:admin,mandor,kabag', 'options' => User::ROLES],
-                    ['name' => 'area_id', 'label' => 'Area (wajib untuk mandor)', 'type' => 'select', 'rules' => 'required_if:role,mandor|nullable|exists:areas,id',
+                    ['name' => 'area_id', 'label' => 'Area (wajib untuk auditor)', 'type' => 'select', 'rules' => 'required_if:role,mandor|nullable|exists:areas,id',
                         'options' => Area::orderBy('nama')->pluck('nama', 'id')->all()],
                     ['name' => 'no_wa', 'label' => 'Nomor WhatsApp', 'type' => 'text', 'rules' => 'nullable|string|max:20'],
                     ['name' => 'password', 'label' => 'Password (kosongkan bila tidak diubah)', 'type' => 'password', 'rules' => 'nullable|string|min:6'],
@@ -58,7 +58,7 @@ class MasterController extends Controller
             ],
             'lokasi' => [
                 'title' => 'Master Lokasi', 'model' => Lokasi::class, 'with' => ['area'], 'order' => 'area_id',
-                'hint' => 'Lokasi di dalam tiap area (bagian), misalnya Kijung, Lakop, dan Divisi 2. Mandor memberi nilai 5R dan mencatat temuan per lokasi.',
+                'hint' => 'Lokasi di dalam tiap area (bagian), misalnya Kijung, Lakop, dan Divisi 2. Auditor memberi nilai 5R dan mencatat temuan per lokasi.',
                 'cols' => ['area.nama' => 'Area', 'nama' => 'Lokasi'],
                 'fields' => [
                     ['name' => 'area_id', 'label' => 'Area', 'type' => 'select', 'rules' => 'required|exists:areas,id',
@@ -112,7 +112,7 @@ class MasterController extends Controller
                 Rule::unique('lokasi', 'nama')->where('area_id', $r->input('area_id'))->ignore($baru ? null : $model->id)];
         }
         $r->validate($rules, [
-            'area_id.required_if' => 'Area wajib dipilih untuk akun mandor.',
+            'area_id.required_if' => 'Area wajib dipilih untuk akun auditor.',
             'nama.unique' => 'Lokasi dengan nama itu sudah ada di area ini.',
         ]);
         foreach ($def['fields'] as $f) {

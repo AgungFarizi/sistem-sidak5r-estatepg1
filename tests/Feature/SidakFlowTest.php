@@ -7,14 +7,14 @@ use App\Models\Foto;
 use App\Models\Kategori;
 use App\Models\Lokasi;
 use App\Models\NotifikasiLog;
-use App\Models\Perpanjangan;
 use App\Models\Pic;
 use App\Models\Temuan;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -23,7 +23,12 @@ class SidakFlowTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected User $gyak, $kabag, $admin;
+    protected User $gyak;
+
+    protected User $kabag;
+
+    protected User $admin;
+
     protected Area $mixer;
 
     protected function setUp(): void
@@ -49,7 +54,10 @@ class SidakFlowTest extends TestCase
         parent::tearDown();
     }
 
-    protected function foto(string $n = 'a.jpg'): UploadedFile { return UploadedFile::fake()->image($n, 800, 600); }
+    protected function foto(string $n = 'a.jpg'): UploadedFile
+    {
+        return UploadedFile::fake()->image($n, 800, 600);
+    }
 
     protected function buat(string $sev = 'sedang', ?User $oleh = null): Temuan
     {
@@ -58,6 +66,7 @@ class SidakFlowTest extends TestCase
             'severity' => $sev, 'deskripsi' => 'Lantai sekitar mixer kotor', 'fotos' => [$this->foto()],
         ]);
         $r->assertSessionHasNoErrors();
+
         return Temuan::latest('id')->firstOrFail();
     }
 
@@ -88,7 +97,6 @@ class SidakFlowTest extends TestCase
     {
         $this->actingAs($this->gyak)->get('/admin/pengaturan')->assertForbidden();
         $this->actingAs($this->gyak)->get('/admin/master/users')->assertForbidden();
-        $this->actingAs($this->kabag)->get('/admin/perpanjangan')->assertForbidden();
         $this->actingAs($this->admin)->get('/temuan/buat')->assertForbidden(); // admin tidak boleh sidak/menambah temuan
         $this->actingAs($this->admin)->post('/temuan', [])->assertForbidden();
         $this->actingAs($this->admin)->get('/admin/pengaturan')->assertOk();
@@ -100,7 +108,6 @@ class SidakFlowTest extends TestCase
             $this->actingAs($this->admin)->get("/admin/master/$e")->assertOk();
             $this->actingAs($this->admin)->get("/admin/master/$e?edit=1")->assertOk();
         }
-        $this->actingAs($this->admin)->get('/admin/perpanjangan')->assertOk();
         $this->actingAs($this->gyak)->get('/temuan/buat')->assertOk();
     }
 
@@ -123,7 +130,7 @@ class SidakFlowTest extends TestCase
 
             return $r->hasHeader('Authorization', 'TOKEN-GYAK')
                 && str_contains($r['message'], $t->no_tiket)
-                && ! str_contains($r['message'], '/t/' . $t->token) // tautan tidak lagi tampil sebagai teks
+                && ! str_contains($r['message'], '/t/'.$t->token) // tautan tidak lagi tampil sebagai teks
                 && $tpl['buttons'][0]['message'] === 'Perbaiki'
                 && $tpl['buttons'][0]['url'] === route('pic.show', $t->token)
                 && in_array($r['target'], ['6281200000011', '6281200000012'], true);
@@ -136,7 +143,7 @@ class SidakFlowTest extends TestCase
     public function test_reminder_pic_dikirim_sebagai_satu_pesan_tombol_perbaiki(): void
     {
         $t = $this->buat();
-        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::swap(new Factory);
         Http::fake(['api.fonnte.com/*' => Http::response(['status' => true], 200)]);
 
         Carbon::setTestNow(Carbon::parse('2026-11-24 10:00', config('app.timezone'))); // 50% dari 48 jam
@@ -149,15 +156,15 @@ class SidakFlowTest extends TestCase
             $tpl = json_decode($r['templateJSON'], true);
 
             return str_contains($r['message'], $t->no_tiket)
-                && ! str_contains($r['message'], '/t/' . $t->token)
+                && ! str_contains($r['message'], '/t/'.$t->token)
                 && $tpl['buttons'][0]['message'] === 'Perbaiki'
-                && str_contains($tpl['buttons'][0]['url'], '/t/' . $t->token);
+                && str_contains($tpl['buttons'][0]['url'], '/t/'.$t->token);
         });
     }
 
     public function test_tombol_ditolak_gateway_kirim_tautan_teks_sebagai_cadangan(): void
     {
-        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::swap(new Factory);
         Http::fake(function (Request $r) {
             return isset($r['templateJSON'])
                 ? Http::response(['status' => false, 'reason' => 'button not supported'], 200)
@@ -169,7 +176,7 @@ class SidakFlowTest extends TestCase
         $this->assertSame(2, NotifikasiLog::where('status', 'terkirim')->count());
         Http::assertSentCount(4);
         Http::assertSent(fn (Request $r) => ! isset($r['templateJSON'])
-            && str_contains($r['message'], '/t/' . $t->token));
+            && str_contains($r['message'], '/t/'.$t->token));
     }
 
     public function test_tombol_bisa_dimatikan_lewat_config_dan_tautan_kembali_teks(): void
@@ -179,12 +186,12 @@ class SidakFlowTest extends TestCase
 
         Http::assertSentCount(2);
         Http::assertNotSent(fn (Request $r) => isset($r['templateJSON']));
-        Http::assertSent(fn (Request $r) => str_contains($r['message'], '/t/' . $t->token));
+        Http::assertSent(fn (Request $r) => str_contains($r['message'], '/t/'.$t->token));
     }
 
     public function test_nomor_awal_pic_wa_error_tidak_membuat_500(): void
     {
-        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::swap(new Factory);
         Http::fake(['api.fonnte.com/*' => Http::response(['status' => false, 'reason' => 'device disconnected'], 200)]);
         $r = $this->actingAs($this->gyak)->post('/temuan', [
             'area_id' => $this->mixer->id, 'lokasi_id' => Lokasi::where('area_id', $this->mixer->id)->value('id'), 'kategori_id' => 1, 'severity' => 'sedang',
@@ -320,17 +327,8 @@ class SidakFlowTest extends TestCase
         $this->assertSame(1, $this->kirimanKe('6281200000002'));
     }
 
-    public function test_eskalasi_tertunda_bila_ada_pengajuan_perpanjangan(): void
-    {
-        $t = $this->buat();
-        $t->update(['deadline_terbaru' => now()->subHour(), 'status' => 'dikirim_ke_pic']);
-        Perpanjangan::create(['temuan_id' => $t->id, 'diajukan_oleh' => $this->kabag->id, 'alasan' => 'x', 'tambahan_jam' => 4]);
-        $this->artisan('sidak:proses');
-        $this->assertSame('dikirim_ke_pic', $t->fresh()->status);
-    }
-
     // ------------------------------------------------------------ KABAG & K3
-    public function test_tindakan_kabag_dan_persetujuan_k3(): void
+    public function test_tindakan_kabag(): void
     {
         $t = $this->buat();
         $t->update(['deadline_terbaru' => now()->subHour()]);
@@ -350,23 +348,6 @@ class SidakFlowTest extends TestCase
         $this->assertSame([$pic3->id], $t->fresh()->pics->pluck('id')->all());
         $this->assertGreaterThan(0, $this->kirimanKe('6281200000013'));
 
-        // Kabag tidak bisa memperpanjang sendiri: hanya mengajukan
-        $this->actingAs($this->kabag)->post("/temuan/{$t->id}/kabag/perpanjangan", ['tambahan_jam' => 4, 'alasan' => 'Menunggu suku cadang'])->assertSessionHasNoErrors();
-        $deadlineLama = $t->fresh()->deadline_terbaru;
-        $this->assertSame('eskalasi_kabag', $t->fresh()->status);
-        $p = Perpanjangan::first();
-        $this->assertSame('menunggu', $p->status);
-        $this->actingAs($this->kabag)->post("/admin/perpanjangan/{$p->id}", ['keputusan' => 'setuju'])->assertForbidden();
-        $this->actingAs($this->kabag)->post("/temuan/{$t->id}/kabag/perpanjangan", ['tambahan_jam' => 2, 'alasan' => 'lagi'])->assertStatus(422);
-
-        $this->actingAs($this->admin)->get('/admin/perpanjangan')->assertOk()->assertSee('Menunggu suku cadang');
-        $this->actingAs($this->admin)->post("/admin/perpanjangan/{$p->id}", ['keputusan' => 'setuju'])->assertSessionHasNoErrors();
-        $t->refresh();
-        $this->assertSame('disetujui', $p->fresh()->status);
-        $this->assertTrue($t->deadline_terbaru->gt($deadlineLama));
-        $this->assertTrue($t->deadline_terbaru->gt(now()));
-        $this->assertSame('dikirim_ke_pic', $t->status);
-        $this->assertNull($t->eskalasi_at);
     }
 
     public function test_kabag_unggah_foto_sendiri(): void
@@ -452,7 +433,6 @@ class SidakFlowTest extends TestCase
     public function test_matriks_tampilan_semua_status_dan_peran(): void
     {
         $t = $this->buat();
-        $t->perpanjangan()->create(['diajukan_oleh' => $this->kabag->id, 'alasan' => 'x', 'tambahan_jam' => 3]);
         foreach (array_keys(Temuan::STATUS) as $st) {
             $t->update(['status' => $st, 'pernah_eskalasi' => $st === 'eskalasi_kabag']);
             foreach ([$this->gyak, $this->kabag, $this->admin] as $u) {
@@ -463,13 +443,12 @@ class SidakFlowTest extends TestCase
             auth()->logout();
             $this->get("/t/{$t->token}")->assertOk();
         }
-        $this->actingAs($this->admin)->get('/admin/perpanjangan')->assertOk();
     }
 
     public function test_eskalasi_tetap_jalan_walau_gateway_menolak(): void
     {
         $t = $this->buat();
-        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::swap(new Factory);
         Http::fake(['api.fonnte.com/*' => Http::response(['status' => false, 'reason' => 'token invalid'], 200)]);
         $t->update(['deadline_terbaru' => now()->subHour()]);
         $this->artisan('sidak:proses')->assertSuccessful();

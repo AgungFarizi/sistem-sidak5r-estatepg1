@@ -38,16 +38,57 @@
         <div class="text-sm font-semibold">Gateway WhatsApp (nomor pribadi)</div>
         <p class="mt-1 text-xs text-muted">Pesan ke PIC dikirim dari nomor WhatsApp Anda lewat gateway (mis. Fonnte). Hubungkan nomor Anda di dashboard gateway lalu tempel tokennya di sini. Token disimpan terenkripsi.</p>
         <p class="mt-2 text-xs {{ $user->wa_token ? 'text-brand' : 'text-red-700' }}">Status: {{ $user->wa_token ? 'token sudah tersimpan' : 'token belum diisi' }}</p>
-        <input name="wa_token" type="password" class="input mt-2" placeholder="Tempel token baru (kosongkan bila tidak diubah)" autocomplete="off">
+        <div class="mt-2 flex h-11 w-full items-center rounded-lg border border-line bg-white focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
+            <input id="wa_token" name="wa_token" type="password" class="h-full min-w-0 flex-1 rounded-lg border-0 bg-transparent px-3 py-2.5 pr-1 text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:ring-0" placeholder="Tempel token baru (kosongkan bila tidak diubah)" autocomplete="off">
+            <button type="button" data-password-toggle="wa_token" aria-label="Tampilkan token WhatsApp" class="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-pill hover:text-ink">
+                <x-icon name="eye" class="h-4 w-4" data-password-visible/>
+                <x-icon name="eye-off" class="hidden h-4 w-4" data-password-hidden/>
+            </button>
+        </div>
         @if($user->wa_token)<label class="mt-2 flex items-center gap-2 text-xs text-muted"><input type="checkbox" name="hapus_token" value="1" class="rounded border-line text-brand"> Hapus token tersimpan</label>@endif
     </div>
     @endif
 
     <div class="grid gap-4 sm:grid-cols-2">
-        <div><label class="label" for="password">Password baru</label><input id="password" type="password" name="password" class="input" autocomplete="new-password" placeholder="Kosongkan bila tidak diubah"></div>
-        <div><label class="label" for="password_confirmation">Ulangi password baru</label><input id="password_confirmation" type="password" name="password_confirmation" class="input" autocomplete="new-password"></div>
+        <div>
+            <label class="label" for="password">Password baru</label>
+            <div class="flex h-11 w-full items-center rounded-lg border border-line bg-white focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
+                <input id="password" type="password" name="password" class="h-full min-w-0 flex-1 rounded-lg border-0 bg-transparent px-3 py-2.5 pr-1 text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:ring-0" autocomplete="new-password" placeholder="Kosongkan bila tidak diubah">
+                <button type="button" data-password-toggle="password" aria-label="Tampilkan password" class="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-pill hover:text-ink">
+                    <x-icon name="eye" class="h-4 w-4" data-password-visible/>
+                    <x-icon name="eye-off" class="hidden h-4 w-4" data-password-hidden/>
+                </button>
+            </div>
+        </div>
+        <div>
+            <label class="label" for="password_confirmation">Ulangi password baru</label>
+            <div class="flex h-11 w-full items-center rounded-lg border border-line bg-white focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
+                <input id="password_confirmation" type="password" name="password_confirmation" class="h-full min-w-0 flex-1 rounded-lg border-0 bg-transparent px-3 py-2.5 pr-1 text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:ring-0" autocomplete="new-password">
+                <button type="button" data-password-toggle="password_confirmation" aria-label="Tampilkan password" class="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-pill hover:text-ink">
+                    <x-icon name="eye" class="h-4 w-4" data-password-visible/>
+                    <x-icon name="eye-off" class="hidden h-4 w-4" data-password-hidden/>
+                </button>
+            </div>
+        </div>
     </div>
     <button class="btn-primary bg-blue-600 hover:bg-blue-700">Simpan profil</button>
 </form>
 </div>
+@push('scripts')
+<script>
+    document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+        const input = document.getElementById(button.dataset.passwordToggle);
+        const iconVisible = button.querySelector('[data-password-visible]');
+        const iconHidden = button.querySelector('[data-password-hidden]');
+
+        button.addEventListener('click', () => {
+            const tampilkan = input.type === 'password';
+            input.type = tampilkan ? 'text' : 'password';
+            iconVisible.classList.toggle('hidden', tampilkan);
+            iconHidden.classList.toggle('hidden', ! tampilkan);
+            button.setAttribute('aria-label', tampilkan ? 'Sembunyikan password' : 'Tampilkan password');
+        });
+    });
+</script>
+@endpush
 @endsection

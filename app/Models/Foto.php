@@ -3,13 +3,21 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 class Foto extends Model
 {
     protected $table = 'foto';
+
     protected $guarded = [];
+
     protected $casts = ['hapus_pada' => 'datetime'];
+
+    public function temuan(): BelongsTo
+    {
+        return $this->belongsTo(Temuan::class);
+    }
 
     public function url(): string
     {

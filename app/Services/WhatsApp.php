@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Foto;
 use App\Models\NotifikasiLog;
 use App\Models\Temuan;
 use Illuminate\Support\Facades\Http;
@@ -48,8 +49,40 @@ class WhatsApp
             return;
         }
 
+        if ($log->jenis === 'foto_masuk' && $log->temuan_id) {
+            $temuanPerbaikan = Temuan::query()->find($log->temuan_id);
+            $fotosPerbaikan = $temuanPerbaikan?->fotoSesudah()->orderBy('id')->limit(3)->get()
+                ->filter(fn (Foto $foto): bool => $foto->tersedia())
+                ->values();
+
+            if ($fotosPerbaikan?->isNotEmpty()) {
+                $sudahTerkirim = (int) $log->media_sent_count;
+
+                foreach ($fotosPerbaikan as $urutan => $foto) {
+                    if ($urutan < $sudahTerkirim) {
+                        continue;
+                    }
+
+                    $this->kirimPesan($token, $to, $urutan === 0 ? $log->isi : '', $log, true, null, $foto);
+                    $log->update(['media_sent_count' => $urutan + 1]);
+                }
+
+                $this->tandaiTerkirim($log);
+
+                return;
+            }
+        }
+
+        $fotoAwal = null;
+        if ($log->jenis === 'awal' && $log->temuan_id) {
+            $temuan = Temuan::query()->find($log->temuan_id);
+            $fotoAwal = $temuan?->fotoSebelum()->orderBy('id')->get()
+                ->first(fn (Foto $foto): bool => $foto->tersedia());
+
+        }
+
         if (! $tombolUrl || ! config('sidak.wa.tombol')) {
-            $this->kirimPesan($token, $to, $log->isi, $log);
+            $this->kirimPesan($token, $to, $log->isi, $log, true, null, $fotoAwal);
             $this->tandaiTerkirim($log);
 
             return;
@@ -61,11 +94,11 @@ class WhatsApp
             $this->kirimPesan($token, $to, $this->tanpaTautan($log->isi, $tombolUrl), $log, true, [
                 'label' => $tombolLabel,
                 'url' => $tombolUrl,
-            ]);
+            ], $fotoAwal);
         } catch (\Throwable $e) {
             // Gateway/perangkat menolak tombol: kirim ulang sebagai satu pesan teks berisi tautan agar PIC tetap menerima.
             Log::warning('[WA] Tombol ditolak gateway, kirim tautan sebagai teks. '.$e->getMessage());
-            $this->kirimPesan($token, $to, $log->isi, $log);
+            $this->kirimPesan($token, $to, $log->isi, $log, true, null, $fotoAwal);
         }
 
         $this->tandaiTerkirim($log);
@@ -90,8 +123,15 @@ class WhatsApp
      *
      * @param  array{label: string, url: string}|null  $tombol
      */
-    private function kirimPesan(string $token, string $to, string $teks, NotifikasiLog $log, bool $lampirkanFoto = true, ?array $tombol = null): void
-    {
+    private function kirimPesan(
+        string $token,
+        string $to,
+        string $teks,
+        NotifikasiLog $log,
+        bool $lampirkanFoto = true,
+        ?array $tombol = null,
+        ?Foto $foto = null
+    ): void {
         $payload = [
             'target' => $to,
             'message' => $teks,
@@ -105,13 +145,18 @@ class WhatsApp
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         }
 
-        if ($lampirkanFoto && $this->isPublicMediaUrl($log->media_url)) {
-            $payload['url'] = $log->media_url;
+        $mediaUrl = $foto?->url() ?? $log->media_url;
+        $mediaPath = $foto && $foto->tersedia()
+            ? Storage::disk('public')->path($foto->path)
+            : $this->localMediaPath($log);
+
+        if ($lampirkanFoto && $this->isPublicMediaUrl($mediaUrl)) {
+            $payload['url'] = $mediaUrl;
             $res = Http::timeout(30)
                 ->withHeaders(['Authorization' => $token])
                 ->asForm()
                 ->post(config('sidak.wa.fonnte_url'), $payload);
-        } elseif ($lampirkanFoto && ($mediaPath = $this->localMediaPath($log))) {
+        } elseif ($lampirkanFoto && $mediaPath) {
             $file = fopen($mediaPath, 'r');
             if ($file === false) {
                 throw new \RuntimeException('Foto temuan tidak dapat dibuka untuk dikirim ke WhatsApp.');
@@ -172,7 +217,8 @@ class WhatsApp
         }
 
         $foto = match ($log->jenis) {
-            'awal', 'eskalasi' => $temuan->fotoSebelum()->first(),
+            'awal' => $temuan->foto()->where('jenis', 'wa_kolase')->latest('id')->first() ?? $temuan->fotoSebelum()->first(),
+            'eskalasi' => $temuan->fotoSebelum()->first(),
             'eskalasi_foto' => $temuan->fotoSesudah()->latest('id')->first() ?? $temuan->fotoSebelum()->first(),
             default => null,
         };

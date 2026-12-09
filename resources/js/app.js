@@ -22,15 +22,45 @@ function initFotoInput(root) {
     const hitung = root.querySelector('[data-count]');
     const batas = parseInt(root.dataset.max || '5', 10);
     const simpan = new DataTransfer();
+    let previewUrls = [];
 
     const render = () => {
         utama.files = simpan.files;
+        previewUrls.forEach((url) => URL.revokeObjectURL(url));
+        previewUrls = [];
         preview.innerHTML = '';
-        [...simpan.files].forEach((f) => {
+        [...simpan.files].forEach((f, index) => {
+            const item = document.createElement('div');
+            item.className = 'relative h-24 w-24 overflow-hidden rounded-lg';
+
             const img = document.createElement('img');
-            img.src = URL.createObjectURL(f);
-            img.className = 'h-24 w-24 rounded-lg border border-line object-cover';
-            preview.appendChild(img);
+            const previewUrl = URL.createObjectURL(f);
+            previewUrls.push(previewUrl);
+            img.src = previewUrl;
+            img.alt = 'Foto ' + (index + 1);
+            img.className = 'h-full w-full border border-line object-cover';
+
+            const zoom = document.createElement('a');
+            zoom.href = previewUrl;
+            zoom.dataset.imagePreview = '';
+            zoom.setAttribute('aria-label', 'Perbesar foto ' + (index + 1));
+            zoom.className = 'block h-full w-full cursor-zoom-in';
+            zoom.appendChild(img);
+
+            const nomor = document.createElement('span');
+            nomor.textContent = 'Foto ' + (index + 1);
+            nomor.className = 'absolute left-1 top-1 rounded-md bg-brand px-1.5 py-0.5 text-xs font-semibold text-white shadow';
+
+            const hapus = document.createElement('button');
+            hapus.type = 'button';
+            hapus.dataset.removeIndex = String(index);
+            hapus.setAttribute('aria-label', 'Hapus foto ' + (index + 1));
+            hapus.title = 'Hapus foto ' + (index + 1);
+            hapus.textContent = '×';
+            hapus.className = 'absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-red-600 text-base font-bold leading-none text-white shadow transition hover:bg-red-700';
+
+            item.append(zoom, nomor, hapus);
+            preview.appendChild(item);
         });
         hitung.textContent = simpan.files.length ? simpan.files.length + ' foto dipilih (maks. ' + batas + ')' : 'Belum ada foto (maks. ' + batas + ')';
     };
@@ -44,6 +74,20 @@ function initFotoInput(root) {
             el.value = '';
             render();
         });
+    });
+    preview.addEventListener('click', (event) => {
+        const hapus = event.target.closest('[data-remove-index]');
+        if (!hapus) return;
+
+        const indeksHapus = Number(hapus.dataset.removeIndex);
+        const files = [...simpan.files];
+        if (!Number.isInteger(indeksHapus) || indeksHapus < 0 || indeksHapus >= files.length) return;
+
+        simpan.items.clear();
+        files.forEach((file, index) => {
+            if (index !== indeksHapus) simpan.items.add(file);
+        });
+        render();
     });
     root.querySelector('[data-clear]')?.addEventListener('click', () => {
         simpan.items.clear();
@@ -161,15 +205,14 @@ if (imagePreviewDialog) {
     const imagePreview = imagePreviewDialog.querySelector('[data-image-preview-image]');
     const closeImagePreview = () => imagePreviewDialog.close();
 
-    document.querySelectorAll('[data-image-preview]').forEach((link) => {
-        link.addEventListener('click', (event) => {
-            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    document.addEventListener('click', (event) => {
+        const link = event.target.closest('[data-image-preview]');
+        if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-            event.preventDefault();
-            imagePreview.src = link.href;
-            imagePreview.alt = link.querySelector('img')?.alt || 'Foto dalam ukuran penuh';
-            imagePreviewDialog.showModal();
-        });
+        event.preventDefault();
+        imagePreview.src = link.href;
+        imagePreview.alt = link.querySelector('img')?.alt || 'Foto dalam ukuran penuh';
+        imagePreviewDialog.showModal();
     });
 
     imagePreviewDialog.querySelector('[data-image-preview-close]').addEventListener('click', closeImagePreview);

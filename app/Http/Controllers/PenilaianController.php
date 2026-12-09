@@ -27,10 +27,10 @@ class PenilaianController extends Controller
         $semuaLokasi = $area->flatMap(fn ($a) => $a['lokasi']);
 
         return view('penilaian.index', [
-            'areas'     => $area,
-            'riwayat'   => $riwayat,
-            'ringkas'   => [
-                'naik'  => $semuaLokasi->where('arah', 'naik')->count(),
+            'areas' => $area,
+            'riwayat' => $riwayat,
+            'ringkas' => [
+                'naik' => $semuaLokasi->where('arah', 'naik')->count(),
                 'turun' => $semuaLokasi->where('arah', 'turun')->count(),
                 'tetap' => $semuaLokasi->where('arah', 'tetap')->count(),
                 'belum' => $semuaLokasi->where('arah', 'kosong')->count(),
@@ -43,7 +43,7 @@ class PenilaianController extends Controller
     public function create(Request $r)
     {
         $u = $r->user();
-        abort_unless($u->area_id, 403, 'Akun mandor Anda belum memiliki area. Hubungi Admin.');
+        abort_unless($u->area_id, 403, 'Akun auditor Anda belum memiliki area. Hubungi Admin.');
         $area = NilaiStat::area($u->area->load('lokasi'));
 
         return view('penilaian.create', ['area' => $area]);
@@ -52,18 +52,18 @@ class PenilaianController extends Controller
     public function store(Request $r)
     {
         $u = $r->user();
-        abort_unless($u->area_id, 403, 'Akun mandor Anda belum memiliki area. Hubungi Admin.');
+        abort_unless($u->area_id, 403, 'Akun auditor Anda belum memiliki area. Hubungi Admin.');
 
         // Lokasi yang dibiarkan kosong dilewati; minimal satu lokasi harus dinilai
         $nilai = array_filter((array) $r->input('nilai', []), fn ($v) => $v !== null && $v !== '');
         $r->merge(['nilai' => $nilai]);
         $r->validate([
-            'nilai'     => ['required', 'array', 'min:1'],
-            'nilai.*'   => ['integer', 'between:1,5'],
+            'nilai' => ['required', 'array', 'min:1'],
+            'nilai.*' => ['integer', 'between:1,5'],
             'catatan.*' => ['nullable', 'string', 'max:500'],
         ], [
             'nilai.required' => 'Beri nilai minimal untuk satu lokasi.',
-            'nilai.min'      => 'Beri nilai minimal untuk satu lokasi.',
+            'nilai.min' => 'Beri nilai minimal untuk satu lokasi.',
             'nilai.*.integer' => 'Nilai harus berupa angka 1 sampai 5.',
             'nilai.*.between' => 'Nilai harus antara 1 sampai 5.',
         ]);
@@ -77,15 +77,15 @@ class PenilaianController extends Controller
         $waktu = now();
         foreach ($nilai as $id => $v) {
             Penilaian::create([
-                'area_id'    => $u->area_id,
-                'lokasi_id'  => (int) $id,
-                'mandor_id'  => $u->id,
-                'nilai'      => (int) $v,
-                'catatan'    => trim((string) ($catatan[$id] ?? '')) ?: null,
+                'area_id' => $u->area_id,
+                'lokasi_id' => (int) $id,
+                'mandor_id' => $u->id,
+                'nilai' => (int) $v,
+                'catatan' => trim((string) ($catatan[$id] ?? '')) ?: null,
                 'dinilai_at' => $waktu,
             ]);
         }
 
-        return redirect()->route('penilaian.index')->with('ok', 'Penilaian tersimpan untuk ' . count($nilai) . ' lokasi.');
+        return redirect()->route('penilaian.index')->with('ok', 'Penilaian tersimpan untuk '.count($nilai).' lokasi.');
     }
 }

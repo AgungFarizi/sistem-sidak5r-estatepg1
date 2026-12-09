@@ -7,6 +7,7 @@
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span class="text-xs font-semibold text-muted">{{ $t->no_tiket }}</span>
             <span class="badge {{ $t->statusClass() }}">{{ $t->statusLabel() }}</span>
+            <span class="badge {{ $t->eksternal ? 'bg-violet-50 text-violet-700' : 'bg-slate-100 text-slate-700' }}">{{ $t->eksternal ? 'Eksternal' : 'Internal' }}</span>
             @if($t->pernah_eskalasi)<span class="badge bg-red-50 text-red-700">Terlambat / Eskalasi</span>@endif
         </div>
         <div class="mt-1 truncate font-semibold">{{ $t->areaLabel() }} · {{ $t->kategori->nama }}</div>

@@ -1,7 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Perbaikan ' . $temuan->no_tiket)
 @section('content')
-@php($foto = $temuan->fotoSebelum->first())
 <div class="mx-auto max-w-xl">
     <div class="text-center">
         <div class="text-sm text-muted">{{ $temuan->no_tiket }}</div>
@@ -10,7 +9,18 @@
     </div>
 
     <section class="card mt-6 border-t-4 border-t-accent p-5">
-        @if($foto)<a href="{{ $foto->url() }}" data-image-preview aria-label="Lihat foto temuan dalam ukuran penuh"><img src="{{ $foto->url() }}" alt="Foto temuan" class="mb-4 max-h-80 w-full rounded-xl object-cover"></a>@endif
+        @if($temuan->fotoSebelum->isNotEmpty())
+            <div class="mb-4">
+                <h2 class="mb-2 text-sm font-semibold">Foto temuan ({{ $temuan->fotoSebelum->count() }})</h2>
+                <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    @foreach($temuan->fotoSebelum as $urutan => $foto)
+                        <a href="{{ $foto->url() }}" data-image-preview aria-label="Lihat foto temuan {{ $urutan + 1 }} dalam ukuran penuh" class="overflow-hidden rounded-xl border border-line bg-pill">
+                            <img src="{{ $foto->url() }}" alt="Foto temuan {{ $urutan + 1 }}" class="h-36 w-full object-cover" loading="lazy">
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
         <p class="whitespace-pre-line text-sm leading-relaxed">{{ $temuan->deskripsi }}</p>
         <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
             <span class="badge {{ $temuan->severityClass() }}">{{ $temuan->severityLabel() }}</span>
@@ -23,7 +33,7 @@
     @if($temuan->status === 'closed')
         <div class="card mt-5 p-6 text-center text-sm"><span class="badge bg-brand-50 text-brand">Closed</span><p class="mt-2">Temuan ini sudah selesai dan ditutup. Terima kasih.</p></div>
     @elseif($temuan->status === 'menunggu_verifikasi')
-        <div class="card mt-5 p-6 text-center text-sm"><span class="badge bg-accent-50 text-accent-ink">Menunggu verifikasi</span><p class="mt-2">Foto perbaikan sudah diterima dan sedang diverifikasi mandor {{ $temuan->mandor->name }}.</p></div>
+        <div class="card mt-5 p-6 text-center text-sm"><span class="badge bg-accent-50 text-accent-ink">Menunggu verifikasi</span><p class="mt-2">Foto perbaikan sudah diterima dan sedang diverifikasi auditor {{ $temuan->mandor->name }}.</p></div>
     @else
         @if($temuan->status === 'revisi')
             <div class="mt-5 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800"><strong>Perlu revisi.</strong> {{ $temuan->tindakLanjut->first()?->catatan_verifikasi }}</div>
@@ -38,9 +48,9 @@
                     @foreach($temuan->pics as $p)<option value="{{ $p->id }}" @selected(old('pic_id') == $p->id)>{{ $p->nama }}</option>@endforeach
                 </select>
             </div>
-            <div><span class="label">Foto setelah diperbaiki</span>@include('partials.foto-input', ['max' => 5])</div>
+            <div><span class="label">Foto setelah diperbaiki</span>@include('partials.foto-input', ['max' => 3, 'picMode' => true])</div>
             <div><label class="label" for="catatan">Catatan (opsional)</label><textarea id="catatan" name="catatan" rows="2" class="input" placeholder="Contoh: lantai sudah dibersihkan">{{ old('catatan') }}</textarea></div>
-            <button class="btn-primary w-full"><x-icon name="upload"/> Kirim foto perbaikan</button>
+            <button class="btn-primary w-full bg-blue-600 hover:bg-blue-700"><x-icon name="upload"/> Kirim foto perbaikan</button>
         </form>
     @endif
 </div>

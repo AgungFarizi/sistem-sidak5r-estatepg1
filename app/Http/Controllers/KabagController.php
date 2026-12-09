@@ -49,17 +49,6 @@ class KabagController extends Controller
         $temuan->log('foto perbaikan', 'Foto perbaikan diunggah oleh Kabag '.$r->user()->name, $r->user()->id);
         Notifier::fotoMasuk($temuan, 'Kabag '.$r->user()->name);
 
-        return back()->with('ok', 'Foto perbaikan diunggah dan menunggu verifikasi mandor.');
-    }
-
-    public function ajukanPerpanjangan(Request $r, Temuan $temuan)
-    {
-        $this->izin($r, $temuan);
-        abort_if($temuan->perpanjangan()->where('status', 'menunggu')->exists(), 422, 'Masih ada pengajuan yang menunggu keputusan K3.');
-        $d = $r->validate(['alasan' => 'required|string|max:1000', 'tambahan_jam' => 'required|integer|min:1|max:72']);
-        $temuan->perpanjangan()->create([...$d, 'diajukan_oleh' => $r->user()->id]);
-        $temuan->log('pengajuan perpanjangan', "{$d['tambahan_jam']} jam kalender. Alasan: {$d['alasan']}", $r->user()->id);
-
-        return back()->with('ok', 'Pengajuan perpanjangan dikirim ke K3 untuk disetujui.');
+        return back()->with('ok', 'Foto perbaikan diunggah dan menunggu verifikasi auditor.');
     }
 }

@@ -22,10 +22,8 @@
         $nav[] = ['Daftar Hasil Sidak', 'temuan.index', 'list', 'temuan.index', 'indigo', 'utama'];
         if ($u->isRole('admin', 'mandor', 'kabag')) $nav[] = ['Laporan Foto Temuan', 'temuan.laporan-foto', 'download', 'temuan.laporan-foto', 'teal', 'utama'];
         if ($u->isRole('mandor')) $nav[] = ['Buat Temuan Baru', 'temuan.create', 'plus', 'temuan.create', 'orange', 'utama'];
-        if ($u->isRole('mandor')) $nav[] = ['Beri Nilai 5R', 'penilaian.create', 'check', 'penilaian.create', 'emerald', 'utama'];
-        $nav[] = ['Nilai 5R', 'penilaian.index', 'star', 'penilaian.index', 'amber', 'utama'];
+        if ($u->isRole('admin', 'mandor', 'kabag')) $nav[] = ['Progres', 'progres.index', 'trend', 'progres.*', 'emerald', 'utama'];
         if ($u->isRole('admin')) {
-            $nav[] = ['Persetujuan Perpanjangan', 'perpanjangan.index', 'clock', 'perpanjangan.index', 'rose', 'admin'];
             $nav[] = ['Master Area', ['master.index', 'areas'], 'pin', 'master.index', 'cyan', 'admin'];
             $nav[] = ['Master Lokasi', ['master.index', 'lokasi'], 'pin', 'master.index', 'teal', 'admin'];
             $nav[] = ['Master PIC', ['master.index', 'pics'], 'users', 'master.index', 'violet', 'admin'];
@@ -110,12 +108,21 @@
                             </a>
                         @endforeach
                         @if($u->isRole('mandor'))
-                            {{-- Fitur Eksternal: belum tersedia. Teks "Tahap Pembuatan" muncul saat kursor diarahkan ke tombol --}}
-                            <button type="button" data-eksternal aria-disabled="true" title="Tahap Pembuatan" class="group flex w-full cursor-not-allowed items-center gap-3 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink transition hover:bg-pill focus-visible:bg-pill focus-visible:outline-none">
-                                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg {{ $tint['violet'] }}"><x-icon name="globe" class="h-[18px] w-[18px]"/></span>
-                                <span class="flex-1">Eksternal</span>
-                                <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[info]:opacity-100">Tahap Pembuatan</span>
-                            </button>
+                            @php
+                                $namaAreaAudit = strtolower(trim((string) $u->area?->nama));
+                                $routeAudit = str_starts_with($namaAreaAudit, 'dipping')
+                                    ? 'audit.dipping.index'
+                                    : (str_starts_with($namaAreaAudit, 'office')
+                                        ? 'audit.office.index'
+                                        : (str_starts_with($namaAreaAudit, 'field support')
+                                            ? 'audit.field-support.index'
+                                            : (str_starts_with($namaAreaAudit, 'workshop') ? 'audit.workshop.index' : 'audit.index')));
+                            @endphp
+                            <a href="{{ route($routeAudit) }}" class="group flex items-center gap-3 rounded-lg px-2.5 py-1.5 text-sm transition {{ request()->routeIs('audit.*') ? 'bg-brand-50 font-semibold text-brand' : 'text-ink hover:bg-pill' }}">
+                                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg {{ $tint['amber'] }}"><x-icon name="star" class="h-[18px] w-[18px]"/></span>
+                                <span class="flex-1">Audit</span>
+                                <x-icon name="chevron-right" class="h-4 w-4 text-muted"/>
+                            </a>
                         @endif
                         <a href="{{ route('profil') }}" class="group mt-1 flex items-center gap-3 rounded-lg border-t border-line px-2.5 py-1.5 pt-2.5 text-sm text-ink hover:bg-pill">
                             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg transition group-hover:scale-105 {{ $tint['green'] }}"><x-icon name="shield" class="h-[18px] w-[18px]"/></span>
@@ -132,21 +139,3 @@
         </div>
     </div>
 </header>
-
-@if($u && $u->isRole('mandor'))
-    @push('scripts')
-    {{-- Layar sentuh tidak punya hover: ketuk tombol Eksternal menampilkan teks "Tahap Pembuatan" sebentar --}}
-    <script>
-    (() => {
-        const tombol = document.querySelector('[data-eksternal]');
-        if (!tombol) return;
-        let timer;
-        tombol.addEventListener('click', () => {
-            tombol.setAttribute('data-info', '');
-            clearTimeout(timer);
-            timer = setTimeout(() => tombol.removeAttribute('data-info'), 2500);
-        });
-    })();
-    </script>
-    @endpush
-@endif

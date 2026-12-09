@@ -12,8 +12,8 @@ class User extends Authenticatable
     use Notifiable;
 
     public const ROLES = [
-        'admin' => 'Admin / K3',
-        'mandor' => 'Mandor',
+        'admin' => 'Admin',
+        'mandor' => 'Auditor',
         'kabag' => 'Kabag',
     ];
 

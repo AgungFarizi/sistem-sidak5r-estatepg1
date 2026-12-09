@@ -9,14 +9,14 @@
         <h2 class="font-semibold">Deadline dan masa simpan foto</h2>
         <div class="mt-4 grid gap-4 sm:grid-cols-2">
             @foreach($fields as $k => [$label])
-                <div><label class="label" for="s-{{ $k }}">{{ $label }}</label><input id="s-{{ $k }}" type="number" step="0.5" min="0" name="{{ $k }}" value="{{ old($k, $nilai[$k]) }}" class="input" required></div>
+                <div><label class="label" for="s-{{ $k }}">{{ $label }}</label><input id="s-{{ $k }}" type="number" step="{{ $k === 'retensi_foto_bulan' ? 1 : 0.5 }}" min="{{ $k === 'retensi_foto_bulan' ? 1 : 0 }}" name="{{ $k }}" value="{{ old($k, $nilai[$k]) }}" class="input" required></div>
             @endforeach
         </div>
     </section>
 
     <section class="card p-5 sm:p-6" aria-labelledby="judul-template-pesan">
         <h2 id="judul-template-pesan" class="text-lg font-bold">Template Pesan WhatsApp</h2>
-        <p class="mt-1 text-sm text-muted">Ubah narasi pesan untuk PIC dan Kabag. Pesan baru akan memakai perubahan setelah disimpan; pesan yang sudah masuk antrean tidak berubah. Untuk temuan risiko berat, salinan eskalasi Kabag juga dikirim ke Admin/K3.</p>
+        <p class="mt-1 text-sm text-muted">Ubah narasi pesan untuk PIC dan Kabag. Pesan baru akan memakai perubahan setelah disimpan; pesan yang sudah masuk antrean tidak berubah. Untuk temuan risiko berat, salinan eskalasi Kabag juga dikirim ke Admin.</p>
 
         <div class="mt-5 space-y-6">
             @foreach(['PIC', 'Kabag'] as $recipient)

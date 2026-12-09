@@ -16,7 +16,7 @@ class Notifier
         'pic_awal' => [
             'recipient' => 'PIC',
             'label' => 'Temuan baru',
-            'trigger' => 'Dikirim saat mandor membuat temuan.',
+            'trigger' => 'Dikirim saat auditor membuat temuan.',
             'required_placeholders' => ['tautan_pic'],
             'content' => <<<'MESSAGE'
 *{judul}*
@@ -61,7 +61,7 @@ MESSAGE,
         'pic_revisi' => [
             'recipient' => 'PIC',
             'label' => 'Perbaikan perlu direvisi',
-            'trigger' => 'Dikirim saat mandor mengembalikan foto perbaikan untuk diperbaiki.',
+            'trigger' => 'Dikirim saat auditor mengembalikan foto perbaikan untuk diperbaiki.',
             'required_placeholders' => ['no_tiket', 'tautan_pic'],
             'content' => <<<'MESSAGE'
 [Revisi] Perbaikan tiket {no_tiket} ({area_lokasi}) belum sesuai.
@@ -77,16 +77,6 @@ MESSAGE,
             'required_placeholders' => ['no_tiket', 'tautan_pic'],
             'content' => <<<'MESSAGE'
 [Sidak 5R - atas arahan Kabag {nama_kabag}] Mohon segera selesaikan tiket {no_tiket} ({area_lokasi}).
-Kirim foto perbaikan: {tautan_pic}
-MESSAGE,
-        ],
-        'pic_perpanjangan' => [
-            'recipient' => 'PIC',
-            'label' => 'Deadline diperpanjang',
-            'trigger' => 'Dikirim setelah pengajuan perpanjangan deadline disetujui.',
-            'required_placeholders' => ['no_tiket', 'deadline', 'tautan_pic'],
-            'content' => <<<'MESSAGE'
-[Info] Deadline tiket {no_tiket} ({area_lokasi}) diperpanjang sampai {deadline}.
 Kirim foto perbaikan: {tautan_pic}
 MESSAGE,
         ],
@@ -128,7 +118,7 @@ Temuan: {deskripsi}
 Deadline: {deadline}
 PIC: {daftar_pic}
 
-Foto perbaikan sudah diterima dan menunggu verifikasi mandor.
+Foto perbaikan sudah diterima dan menunggu verifikasi auditor.
 {tautan_detail}
 MESSAGE,
         ],
@@ -232,6 +222,7 @@ MESSAGE,
     public static function temuanBaru(Temuan $t, string $judul = 'SIDAK 5R - Keselamatan dan Kesehatan Kerja'): int
     {
         $t->loadMissing('area', 'lokasi', 'kategori', 'mandor', 'pics');
+        $media = self::media($t);
         $isi = self::renderTemplate('pic_awal', [
             'judul' => $judul,
             'no_tiket' => $t->no_tiket,
@@ -244,7 +235,7 @@ MESSAGE,
             'tautan_pic' => $t->picUrl(),
         ]);
         foreach ($t->pics as $pic) {
-            self::kirimKePic($t, $pic, 'awal', $isi, self::media($t));
+            self::kirimKePic($t, $pic, 'awal', $isi, $media);
         }
 
         return $t->pics->count();
@@ -332,20 +323,6 @@ MESSAGE,
         ]);
         foreach ($t->pics as $pic) {
             self::kirimKePic($t, $pic, 'perintah_kabag', $isi);
-        }
-    }
-
-    public static function deadlineDiperpanjang(Temuan $t): void
-    {
-        $t->loadMissing('area', 'lokasi', 'mandor', 'pics');
-        $isi = self::renderTemplate('pic_perpanjangan', [
-            'no_tiket' => $t->no_tiket,
-            'area_lokasi' => $t->areaLabel(),
-            'deadline' => $t->deadline_terbaru->format('d/m/Y H:i'),
-            'tautan_pic' => $t->picUrl(),
-        ]);
-        foreach ($t->pics as $pic) {
-            self::kirimKePic($t, $pic, 'perpanjangan', $isi);
         }
     }
 

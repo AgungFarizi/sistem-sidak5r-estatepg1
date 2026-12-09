@@ -49,7 +49,6 @@
         @if($bisaBuat)
             <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <a href="{{ route('temuan.create') }}" class="btn-create"><x-icon name="camera" class="h-5 w-5"/> Buat temuan baru</a>
-                <a href="{{ route('penilaian.create') }}" class="btn-accent min-h-12 rounded-xl px-5 text-base"><x-icon name="star" class="h-5 w-5"/> Beri nilai 5R</a>
                 <a href="{{ route('temuan.index') }}" class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold text-white/90 hover:bg-white/10 hover:text-white">Lihat semua temuan <x-icon name="arrow-right" class="h-4 w-4"/></a>
             </div>
         @endif
@@ -135,41 +134,6 @@
             @endforeach
         </div>
     </div>
-@endif
-
-{{-- ===== Nilai 5R manual (1-5) per lokasi ===== --}}
-@php
-    $semuaLokasi = $nilai->flatMap(fn ($a) => $a['lokasi']);
-    $nNaik = $semuaLokasi->where('arah', 'naik')->count();
-    $nTurun = $semuaLokasi->where('arah', 'turun')->count();
-@endphp
-@if($nilai->isNotEmpty())
-<div class="mt-8 flex flex-wrap items-end justify-between gap-3">
-    <div>
-        <h2 class="text-lg font-bold sm:text-xl">{{ $isMandor ? 'Nilai 5R lokasi Anda' : 'Nilai 5R per area' }}</h2>
-        <p class="mt-0.5 text-xs text-muted sm:text-sm">Skala nilai 1-5, diisi manual oleh Mandor. Perubahan dibandingkan dengan penilaian sebelumnya.</p>
-    </div>
-    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-        <span class="badge bg-brand-50 text-brand"><x-icon name="arrow-up" class="h-3.5 w-3.5"/> {{ $nNaik }} naik</span>
-        <span class="badge bg-red-50 text-red-700"><x-icon name="arrow-down" class="h-3.5 w-3.5"/> {{ $nTurun }} turun</span>
-        <a href="{{ route('penilaian.index') }}" class="inline-flex items-center gap-1 text-sm text-brand hover:underline">Lihat detail <x-icon name="arrow-right" class="h-4 w-4"/></a>
-    </div>
-</div>
-
-@if($isMandor)
-    <div class="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
-        @foreach($nilai->first()['lokasi'] as $lokasiIndex => $s)
-            @include('partials.kartu-lokasi', ['s' => $s, 'animasiDelay' => $lokasiIndex * 65])
-        @endforeach
-    </div>
-    <a href="{{ route('penilaian.create') }}" class="btn-accent mt-3 w-full sm:w-auto"><x-icon name="star"/> Beri nilai 5R</a>
-@else
-    <div class="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
-        @foreach($nilai as $areaIndex => $a)
-            @include('partials.kartu-area', ['a' => $a, 'animasiDelay' => $areaIndex * 75])
-        @endforeach
-    </div>
-@endif
 @endif
 
 {{-- ===== Temuan terbaru ===== --}}
