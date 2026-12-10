@@ -83,6 +83,11 @@
     .ms-form select.input { appearance: none; -webkit-appearance: none; padding-right: 2.4rem;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23197B40' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
         background-repeat: no-repeat; background-position: right .8rem center; background-size: 1rem; }
+    .ms-password-field { position: relative; }
+    .ms-password-field input.input { padding-right: 3rem; }
+    .ms-password-toggle { position: absolute; top: 50%; right: .35rem; display: grid; width: 2.25rem; height: 2.25rem; place-items: center; transform: translateY(-50%); border-radius: .65rem; color: #5F6F66; }
+    .ms-password-toggle:hover { background: #F1F6F3; color: #146534; }
+    .ms-password-toggle:focus-visible { outline: 2px solid #25AAE1; outline-offset: 1px; }
 
     .ms-opts { display: grid; gap: .4rem; max-height: 11rem; overflow-y: auto; padding: .5rem; border: 1px solid #DCE8E0; border-radius: .85rem; background: #FAFCFB; }
     .ms-opt { display: flex; align-items: center; gap: .6rem; padding: .5rem .65rem; border-radius: .6rem; border: 1px solid transparent; background: #fff; font-size: .875rem; cursor: pointer;
@@ -219,17 +224,25 @@
                                     <label class="ms-opt"><input type="checkbox" name="{{ $n }}[]" value="{{ $k }}" @checked(in_array($k, (array) $val)) class="ms-native"> {{ $o }}</label>
                                 @empty<span class="p-2 text-sm text-muted">Belum ada pilihan.</span>@endforelse
                             </div>
-                            @error($n)<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
+                            @error($n)<p class="mt-1 text-xs text-red-700">{{ __($message) }}</p>@enderror
                         </div>
                     @else
                         <div>
                             <label class="label" for="modal-f-{{ $n }}">{{ $f['label'] }}</label>
                             @if($f['type'] === 'select')
                                 <select id="modal-f-{{ $n }}" name="{{ $n }}" class="input"><option value="">Pilih</option>@foreach($f['options'] as $k => $o)<option value="{{ $k }}" @selected((string) $val === (string) $k)>{{ $o }}</option>@endforeach</select>
+                            @elseif($entity === 'users' && $n === 'password')
+                                <div class="ms-password-field">
+                                    <input id="modal-f-{{ $n }}" type="password" name="{{ $n }}" value="" class="input" autocomplete="new-password">
+                                    <button type="button" class="ms-password-toggle" data-ms-toggle-password aria-label="Tampilkan kata sandi" aria-pressed="false">
+                                        <x-icon name="eye" class="h-5 w-5" data-password-eye-open/>
+                                        <x-icon name="eye-off" class="hidden h-5 w-5" data-password-eye-closed/>
+                                    </button>
+                                </div>
                             @else
                                 <input id="modal-f-{{ $n }}" type="{{ $f['type'] }}" name="{{ $n }}" value="{{ $f['type'] === 'password' ? '' : $val }}" class="input" @if($f['type'] === 'password') autocomplete="new-password" @endif>
                             @endif
-                            @error($n)<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
+                            @error($n)<p class="mt-1 text-xs text-red-700">{{ __($message) }}</p>@enderror
                         </div>
                     @endif
                 @endforeach
@@ -289,6 +302,22 @@
             const total = penghitung.dataset.total;
             penghitung.textContent = kata === '' ? total + ' data' : cocok + ' dari ' + rows.length + ' data';
         }
+    });
+
+    document.querySelectorAll('[data-ms-toggle-password]').forEach((tombol) => {
+        tombol.addEventListener('click', () => {
+            const input = tombol.closest('.ms-password-field')?.querySelector('input');
+            const mataTerbuka = tombol.querySelector('[data-password-eye-open]');
+            const mataTertutup = tombol.querySelector('[data-password-eye-closed]');
+            if (!input) return;
+
+            const tampil = input.type === 'password';
+            input.type = tampil ? 'text' : 'password';
+            tombol.setAttribute('aria-pressed', String(tampil));
+            tombol.setAttribute('aria-label', tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+            mataTerbuka?.classList.toggle('hidden', tampil);
+            mataTertutup?.classList.toggle('hidden', !tampil);
+        });
     });
 
     // Modal: Esc / klik latar = sama seperti tombol Batal

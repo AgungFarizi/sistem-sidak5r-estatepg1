@@ -40,7 +40,7 @@
                 <div class="flash-toast__title">Periksa kembali isian Anda</div>
                 <ul class="flash-toast__errors">
                     @foreach($errors->all() as $pesan)
-                        <li>{{ $pesan }}</li>
+                        <li>{{ __($pesan) }}</li>
                     @endforeach
                 </ul>
             </div>

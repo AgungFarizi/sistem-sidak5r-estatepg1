@@ -114,7 +114,10 @@
     .dt-aksi:empty { display: none; }
     .dt-info-side { grid-area: info; display: grid; gap: 20px; min-width: 0; }
     @media (min-width: 1024px) { .dt-aksi { position: sticky; top: 16px; } }
-    @media (max-width: 1023px) { .dt-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "aksi" "main" "info"; } }
+    @media (max-width: 1023px) {
+        .dt-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "aksi" "main" "info"; }
+        .dt-info-side { position: sticky; top: 12px; z-index: 30; align-self: start; }`
+    }
 
     /* --- Foto --- */
     .dt-photos { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
