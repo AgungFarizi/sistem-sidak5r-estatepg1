@@ -29,7 +29,7 @@
     .tb { --b: var(--color-brand, #18833d); --bd: var(--color-brand-dark, #126a31); --b50: var(--color-brand-50, #eaf3ec);
           --acc: var(--color-accent, #f9aa1d); --acc50: var(--color-accent-50, #fff8e6); --accink: var(--color-accent-ink, #9a5b00);
           --ink: var(--color-ink, #14211a); --mut: var(--color-muted, #5b6760); --line: var(--color-line, #dfe5e0); --pill: var(--color-pill, #f3f6f4);
-          --red: #c0392b; --red50: #fdecea; color: var(--ink); max-width: 1080px; margin: 0 auto; }
+          --red: #c0392b; --red50: #fdecea; width: 100%; min-width: 0; max-width: none; margin: 0; }
     .tb-i { width: 18px; height: 18px; flex: none; }
     .tb-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; font-size: 14px; font-weight: 600; color: var(--mut); text-decoration: none; }
     .tb-back:hover { color: var(--ink); }

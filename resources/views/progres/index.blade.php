@@ -58,6 +58,8 @@
     .pg-kpi-grid { background: rgba(255,255,255,.18); }
     .pg-kpi { background: rgba(7,48,26,.60); transition: background-color .25s ease; }
     .pg-kpi:hover { background: rgba(7,48,26,.44); }
+    .pg-apply-btn { background: #2563EB; color: #fff; }
+    .pg-apply-btn:hover { background: #1D4ED8; }
 
     .pg-heading { position: relative; padding-left: .9rem; }
     .pg-heading::before { content: ""; position: absolute; left: 0; top: .2rem; bottom: .2rem; width: 4px; border-radius: 4px;
@@ -138,7 +140,7 @@
     </div>
 
     {{-- Pita ringkasan: satu bidang terhubung, bukan kartu terpisah --}}
-    <div class="pg-kpi-grid relative z-10 mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl ring-1 ring-white/10 lg:grid-cols-4">
+    <div class="pg-kpi-grid relative z-10 mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-2xl ring-1 ring-white/10 sm:grid-cols-2 lg:grid-cols-4">
         <div class="pg-kpi p-4 sm:p-5">
             <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-medium text-green-50/80">Rata-rata progres</span>
@@ -261,7 +263,7 @@
         </div>
 
         <div class="flex gap-2">
-            <button type="submit" class="btn-primary flex-1">Terapkan</button>
+            <button type="submit" class="btn-primary pg-apply-btn flex-1">Terapkan</button>
             @if($adaFilterAktif)
                 <a href="{{ route('progres.index') }}" class="btn-outline" title="Atur ulang filter">Reset</a>
             @endif

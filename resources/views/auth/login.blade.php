@@ -46,8 +46,7 @@
 
         /* --- Panel kanan (form) --- */
         .lg-form { padding: 46px 46px; display: flex; flex-direction: column; justify-content: center; }
-        .lg-form h2 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
-        .lg-form h2 img { width: 42px; height: 42px; flex: none; object-fit: contain; }
+        .lg-form h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
         .lg-sub { margin: 6px 0 24px; font-size: 14px; color: var(--mut); }
         .lg-label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
         .lg-field { position: relative; }
@@ -166,7 +165,7 @@
 
             {{-- ===== Panel kanan: form login ===== --}}
             <section class="lg-form">
-                <h2 class="lg-rise" style="--d:.1s"><img src="{{ asset('images/logopg1.png') }}" alt="Logo PG1">Selamat datang</h2>
+                <h2 class="lg-rise" style="--d:.1s">Selamat datang</h2>
                 <p class="lg-sub lg-rise" style="--d:.14s">Masuk untuk melanjutkan ke  sistem Sidak Internal 5R.</p>
 
                 @foreach(['ok' => 'ok', 'warning' => 'warn', 'error' => 'err'] as $kunci => $kelas)
