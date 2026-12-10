@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Temuan;
 use App\Services\EskalasiTemuan;
+use App\Services\FotoPerbaikan;
 use App\Services\Notifier;
 use Illuminate\Http\Request;
 
@@ -38,9 +39,7 @@ class PublicTindakLanjutController extends Controller
         ]);
 
         $pic = $t->pics->firstWhere('id', (int) $d['pic_id']);
-        foreach ($r->file('fotos') as $f) {
-            $t->foto()->create(['jenis' => 'sesudah', 'path' => $f->store("temuan/{$t->id}", 'public'), 'uploader' => $pic->nama]);
-        }
+        app(FotoPerbaikan::class)->simpan($t, $r->file('fotos'), $pic->nama);
         $t->tindakLanjut()->create(['pic_id' => $pic->id, 'catatan' => $d['catatan'] ?? null]);
         $t->update(['status' => 'menunggu_verifikasi']);
         $t->log('foto perbaikan', "Foto perbaikan diunggah oleh PIC {$pic->nama}");

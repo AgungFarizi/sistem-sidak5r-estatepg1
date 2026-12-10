@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Temuan;
+use App\Services\FotoPerbaikan;
 use App\Services\Notifier;
 use Illuminate\Http\Request;
 
@@ -41,9 +42,7 @@ class KabagController extends Controller
     {
         $this->izin($r, $temuan);
         $d = $r->validate(['fotos' => 'required|array|min:1|max:5', 'fotos.*' => 'image|max:10240', 'catatan' => 'nullable|string|max:1000']);
-        foreach ($r->file('fotos') as $f) {
-            $temuan->foto()->create(['jenis' => 'sesudah', 'path' => $f->store("temuan/{$temuan->id}", 'public'), 'uploader' => $r->user()->name]);
-        }
+        app(FotoPerbaikan::class)->simpan($temuan, $r->file('fotos'), $r->user()->name);
         $temuan->tindakLanjut()->create(['user_id' => $r->user()->id, 'catatan' => $d['catatan'] ?? 'Diunggah oleh Kabag']);
         $temuan->update(['status' => 'menunggu_verifikasi']);
         $temuan->log('foto perbaikan', 'Foto perbaikan diunggah oleh Kabag '.$r->user()->name, $r->user()->id);
