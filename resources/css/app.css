@@ -28,6 +28,34 @@
 }
 
 /* BASE */
+@layer components {
+    .page-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, .72);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .18s ease;
+    }
+
+    .page-loader.is-visible { opacity: 1; pointer-events: auto; }
+    .page-loader-bar {
+        width: 60px;
+        height: 50px;
+        --loader-mask: no-repeat linear-gradient(90deg, #000 70%, #0000 0);
+        -webkit-mask: var(--loader-mask) 0% 100%/20% 20%, var(--loader-mask) 25% 100%/20% 40%, var(--loader-mask) 50% 100%/20% 60%, var(--loader-mask) 75% 100%/20% 80%, var(--loader-mask) 100% 100%/20% 100%;
+        mask: var(--loader-mask) 0% 100%/20% 20%, var(--loader-mask) 25% 100%/20% 40%, var(--loader-mask) 50% 100%/20% 60%, var(--loader-mask) 75% 100%/20% 80%, var(--loader-mask) 100% 100%/20% 100%;
+        background: linear-gradient(#18833d 0 0) left/0% 100% no-repeat #dfe5e0;
+        animation: page-loader-progress 1.2s infinite steps(6);
+    }
+
+    @keyframes page-loader-progress { to { background-size: 120% 100%; } }
+    @media (prefers-reduced-motion: reduce) { .page-loader-bar { animation-duration: 2.4s; } }
+}
+
 @layer base {
     body {
         @apply bg-canvas text-ink font-sans antialiased;

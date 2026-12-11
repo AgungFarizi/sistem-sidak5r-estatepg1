@@ -53,6 +53,10 @@
     .tb-h { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
     .tb-n { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; font-size: 13px; font-weight: 800; color: var(--bd); background: var(--b50); border: 1px solid #cfe5d6; transition: all .2s; }
     .tb-card.done .tb-n { color: #fff; background: var(--b); border-color: var(--b); }
+    .tb-card[data-langkah="foto"] .tb-n,
+    .tb-card[data-langkah="foto"] .tb-n:focus,
+    .tb-card[data-langkah="foto"] .tb-n:focus-visible { outline: 0 !important; box-shadow: none !important; }
+    .tb-card[data-langkah="foto"].done .tb-n { background: var(--bd); border: 1px solid var(--bd); }
     .tb-h small { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--mut); }
     .tb-sub { display: block; margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--ink); }
     .tb-two { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }

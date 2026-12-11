@@ -25,16 +25,6 @@
 
 {{-- ===== Banner sapaan + aksi utama ===== --}}
 <section class="hero-card rise overflow-hidden rounded-3xl p-5 text-white sm:p-8">
-    <svg class="hero-silhouette pointer-events-none absolute -right-6 z-0 hidden h-56 w-auto text-white/10 sm:block sm:h-64 lg:h-72" viewBox="0 0 200 300" aria-hidden="true" focusable="false">
-        <g fill="currentColor">
-            <path d="M100 118C87 84 90 42 100 4c10 38 13 80 0 114z"/>
-            <path d="M94 120C70 100 54 68 50 30c26 16 46 48 52 90z"/>
-            <path d="M106 120c24-20 40-52 44-90-26 16-46 48-52 90z"/>
-            <path d="M90 124C62 116 34 100 14 70c32 4 62 24 82 54z"/>
-            <path d="M110 124c28-8 56-24 76-54-32 4-62 24-82 54z"/>
-            <ellipse cx="100" cy="200" rx="64" ry="90"/>
-        </g>
-    </svg>
     <div class="relative z-10">
         <p class="inline-flex rounded-full border border-amber-100/25 bg-amber-100/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-100">{{ $tanggal }}</p>
         <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-4xl">{{ $salam }}, {{ $namaDepan }}</h1>
